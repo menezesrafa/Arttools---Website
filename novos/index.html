@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AR Pen — A caneta que você merecia</title>
+    <meta name="description" content="AR Pen é a caneta premium de escrita definitiva. Design esculpido em titânio, tinta de precisão milimétrica. Uma nova era da escrita." />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700&display=swap" rel="stylesheet" />
+
+    <!-- GSAP + ScrollTrigger (carrega primeiro, síncrono) -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+    <!-- Lenis — CDN correto (pacote renomeado) -->
+    <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+
+    <style>
+        /* ══════════════════════════════════════════
+           DESIGN TOKENS — design_system2.html
+        ══════════════════════════════════════════ */
+        :root {
+            --bg-deep:   #050505;
+            --bg-main:   #EAEAE5;
+            --stone-100: #F5F5F0;
+            --stone-200: #E5E5E0;
+            --stone-300: #D6D3D1;
+            --stone-400: #A8A29E;
+            --stone-500: #78716C;
+            --stone-600: #57534E;
+            --stone-700: #44403C;
+            --stone-900: #1C1C1C;
+            --white:     #FFFFFF;
+
+            --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+            --text-label:   clamp(0.6rem,  1vw,  0.75rem);
+            --text-body:    clamp(0.9rem,  1.5vw, 1.05rem);
+            --text-h2:      clamp(2rem,    4vw,  3.5rem);
+            --text-display: clamp(3rem,    7vw,  6.5rem);
+        }
+
+        /* ══════════════════════════════════════════
+           RESET
+        ══════════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scrollbar-width: none; }
+        html::-webkit-scrollbar { display: none; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--stone-900);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ══════════════════════════════════════════
+           DESIGN SYSTEM — BEAM BUTTON
+        ══════════════════════════════════════════ */
+        .beam-button { position: relative; overflow: hidden; }
+        .beam-button::before {
+            content: '';
+            position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s var(--ease-expo);
+            z-index: 1; pointer-events: none;
+        }
+        .beam-button:hover::before { left: 100%; }
+
+        /* ══════════════════════════════════════════
+           DESIGN SYSTEM — REVEAL (para seções)
+        ══════════════════════════════════════════ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(2rem);
+            filter: blur(8px);
+            transition: opacity 1s var(--ease-expo),
+                        transform 1s var(--ease-expo),
+                        filter 1s var(--ease-expo);
+        }
+        .reveal.is-visible {
+            opacity: 1; transform: translateY(0); filter: blur(0);
+        }
+        .reveal-d1 { transition-delay: 0.1s; }
+        .reveal-d2 { transition-delay: 0.2s; }
+        .reveal-d3 { transition-delay: 0.3s; }
+        .reveal-d4 { transition-delay: 0.4s; }
+
+        /* ══════════════════════════════════════════
+           DESIGN SYSTEM — MARQUEE
+        ══════════════════════════════════════════ */
+        .marquee-container {
+            display: flex; overflow: hidden; user-select: none;
+            mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+        }
+        .marquee-track {
+            flex-shrink: 0; display: flex; align-items: center;
+            min-width: 100%; gap: 3rem;
+            animation: marquee-left 50s linear infinite;
+        }
+        @keyframes marquee-left {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-100%); }
+        }
+
+        /* ══════════════════════════════════════════
+           PROGRESS BAR
+        ══════════════════════════════════════════ */
+        #progress-bar {
+            position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+            background: linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.3));
+            z-index: 300; pointer-events: none;
+            transition: width 0.05s linear;
+        }
+
+        /* ══════════════════════════════════════════
+           NAV
+        ══════════════════════════════════════════ */
+        #main-nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+            padding: 1.4rem clamp(1.5rem, 5vw, 4rem);
+            display: flex; justify-content: space-between; align-items: center;
+            /* Animação de entrada via CSS — não depende de JS */
+            animation: nav-enter 0.9s var(--ease-expo) 0.3s both;
+        }
+        @keyframes nav-enter {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        /* Backdrop ao rolar */
+        #main-nav.scrolled {
+            background: rgba(240,240,235,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(28,28,28,0.08);
+        }
+        .nav-brand {
+            font-size: 0.75rem; font-weight: 700;
+            letter-spacing: 0.28em; text-transform: uppercase; color: var(--white);
+            mix-blend-mode: difference; /* fica preto sobre fundo claro, branco sobre vídeo */
+        }
+        .nav-brand em { color: rgba(255,255,255,0.3); font-style: normal; }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a {
+            font-size: var(--text-label); letter-spacing: 0.14em; text-transform: uppercase;
+            color: rgba(255,255,255,0.7); text-decoration: none;
+            transition: color 0.25s;
+            mix-blend-mode: difference;
+        }
+        .nav-links a:hover { color: var(--white); }
+        .nav-btn {
+            font-size: var(--text-label); letter-spacing: 0.1em; text-transform: uppercase;
+            padding: 0.6rem 1.5rem; border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: var(--white); text-decoration: none;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.3s var(--ease-expo);
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.22); color: var(--white); }
+        /* Quando scrolled — botão muda para estilo escuro */
+        #main-nav.scrolled .nav-btn {
+            border-color: rgba(28,28,28,0.2);
+            color: var(--stone-900);
+            background: rgba(28,28,28,0.06);
+        }
+        #main-nav.scrolled .nav-btn:hover {
+            background: rgba(28,28,28,0.12);
+        }
+        @media (max-width: 768px) { .nav-links { display: none; } }
+
+        /* ══════════════════════════════════════════
+           HERO SECTION — PIN WRAPPER
+        ══════════════════════════════════════════ */
+        #hero-pin-wrapper {
+            /* 500vh dá margem para o scrub do vídeo */
+            height: 500vh;
+            position: relative;
+        }
+        #hero-sticky {
+            position: sticky; top: 0; height: 100vh; width: 100%;
+            overflow: hidden;
+            display: block;
+            background: var(--stone-900);
+        }
+
+        /* Noise texture overlay */
+        #hero-sticky::before {
+            content: '';
+            position: absolute; inset: 0; z-index: 30;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23f)' opacity='0.025'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        /* ── CONTENT — absolute over video (sem overlay escuro) ── */
+        #hero-content {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            z-index: 20;
+            width: clamp(340px, 52%, 700px);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: clamp(5rem,8vw,7rem) clamp(2.5rem,5vw,5rem) clamp(3rem,5vw,5rem);
+            will-change: transform;
+            /* Sem background — vídeo fica limpo */
+        }
+
+        /* Kicker — CSS animation, sem JS */
+        .hero-kicker {
+            display: flex; align-items: center; gap: 0.75rem;
+            margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+            animation: fade-up 0.8s var(--ease-expo) 0.6s both;
+        }
+        .kicker-dot {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: rgba(255,255,255,0.55);
+            animation: pulse-dot 2.5s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,100% { opacity: 0.5; transform: scale(1); }
+            50%      { opacity: 1;   transform: scale(1.5); }
+        }
+        .kicker-text {
+            font-size: var(--text-label); letter-spacing: 0.28em; text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Headline — CSS clip reveal, sem JS */
+        #hero-headline { margin-bottom: clamp(1.5rem, 3vw, 2rem); }
+        .hl-line-wrap { overflow: hidden; display: block; }
+        .hl-line {
+            display: block;
+            font-size: var(--text-display);
+            font-weight: 600;
+            letter-spacing: -0.04em;
+            line-height: 0.91;
+            color: var(--white);
+            animation: line-up 0.9s var(--ease-expo) both;
+        }
+        .hl-line.accent {
+            background: linear-gradient(125deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.18) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hl-line:nth-child(1) { animation-delay: 0.65s; }
+        .hl-line:nth-child(2) { animation-delay: 0.8s; }
+        .hl-line:nth-child(3) { animation-delay: 0.95s; }
+        @keyframes line-up {
+            from { transform: translateY(105%); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+
+        /* Sub — CSS animation */
+        .hero-sub {
+            font-size: var(--text-body); font-weight: 300; line-height: 1.75;
+            color: rgba(255,255,255,0.42); max-width: 38ch;
+            margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+            animation: fade-up 0.9s var(--ease-expo) 1.1s both;
+        }
+
+        /* Price row */
+        .hero-price {
+            display: flex; align-items: baseline; gap: 0.75rem;
+            margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+            animation: fade-up 0.9s var(--ease-expo) 1.25s both;
+        }
+        .price-label {
+            font-size: var(--text-label); letter-spacing: 0.14em; text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+        }
+        .price-amount {
+            font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 600;
+            letter-spacing: -0.02em; color: var(--white);
+        }
+        .price-note { font-size: var(--text-label); color: rgba(255,255,255,0.28); }
+
+        /* Buttons */
+        .hero-ctas {
+            display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+            animation: fade-up 0.9s var(--ease-expo) 1.4s both;
+        }
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 0.55rem;
+            padding: 0.95rem 2rem; border-radius: 100px;
+            background: var(--white); color: var(--stone-900);
+            font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: all 0.4s var(--ease-expo);
+        }
+        .btn-primary:hover {
+            background: var(--stone-100);
+            box-shadow: 0 16px 50px rgba(255,255,255,0.18);
+            transform: translateY(-2px);
+        }
+        .btn-primary svg { transition: transform 0.3s var(--ease-expo); }
+        .btn-primary:hover svg { transform: translate(3px,-3px); }
+        .btn-ghost {
+            display: inline-flex; align-items: center; gap: 0.55rem;
+            padding: 0.95rem 1.75rem; border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.14);
+            color: rgba(255,255,255,0.55); background: transparent;
+            font-size: 0.82rem; font-weight: 400; text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s var(--ease-expo);
+        }
+        .btn-ghost:hover {
+            border-color: rgba(255,255,255,0.3); color: var(--white);
+            background: rgba(255,255,255,0.05);
+        }
+
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(1.5rem); filter: blur(6px); }
+            to   { opacity: 1; transform: translateY(0);      filter: blur(0);   }
+        }
+
+        /* ── VIDEO — full bleed background ── */
+        #scroll-video {
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 1;
+        }
+
+        /* Subtle vignette — borders fade to dark for depth */
+        .video-overlay {
+            position: absolute; inset: 0; z-index: 2; pointer-events: none;
+            background:
+                linear-gradient(to bottom, rgba(5,5,5,0.55) 0%, transparent 22%),
+                linear-gradient(to top,    rgba(5,5,5,0.45) 0%, transparent 20%);
+        }
+
+        /* ── SCROLL HINT ── */
+        .scroll-hint {
+            position: absolute; bottom: 2rem; left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+            display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+            animation: fade-up 0.8s var(--ease-expo) 2s both;
+        }
+        /* Badge top-right over video */
+        .hero-badge {
+            position: absolute; top: 1.75rem; right: clamp(1.5rem,4vw,3rem);
+            z-index: 40;
+            display: flex; align-items: center; gap: 0.6rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.18);
+            backdrop-filter: blur(12px);
+            padding: 0.5rem 1rem; border-radius: 100px;
+            font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+            color: rgba(255,255,255,0.7);
+            animation: fade-up 0.8s var(--ease-expo) 1.8s both;
+        }
+        .badge-dot {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: rgba(255,255,255,0.55);
+            animation: pulse-dot 2.5s ease-in-out infinite;
+        }
+        .sh-label {
+            font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+        }
+        .sh-line {
+            width: 1px; height: 36px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+            animation: sh-drop 1.8s ease-in-out infinite;
+        }
+        @keyframes sh-drop {
+            0%   { transform: scaleY(0); transform-origin: top;    opacity: 0; }
+            50%  { transform: scaleY(1); transform-origin: top;    opacity: 1; }
+            100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+        }
+
+        /* ══════════════════════════════════════════
+           MARQUEE DIVIDER
+        ══════════════════════════════════════════ */
+        #marquee-divider {
+            background: var(--stone-900);
+            border-top:    1px solid rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            padding: 1.1rem 0;
+        }
+        .mq-label {
+            font-size: 0.68rem; letter-spacing: 0.26em; text-transform: uppercase;
+            color: rgba(255,255,255,0.32); white-space: nowrap;
+        }
+        .mq-sep {
+            width: 4px; height: 4px; border-radius: 50%;
+            background: rgba(255,255,255,0.18); flex-shrink: 0;
+        }
+
+        /* ══════════════════════════════════════════
+           SPECS
+        ══════════════════════════════════════════ */
+        #specs {
+            background: var(--white);
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--stone-300);
+        }
+        .spec-cell {
+            padding: clamp(2.5rem,5vw,4.5rem) clamp(2rem,4vw,3.5rem);
+            border-right: 1px solid var(--stone-300);
+            transition: background 0.35s var(--ease-expo);
+            cursor: default;
+        }
+        .spec-cell:last-child { border-right: none; }
+        .spec-cell:hover { background: var(--stone-100); }
+        .spec-num {
+            font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 600;
+            letter-spacing: -0.04em; line-height: 1;
+            color: var(--stone-900); margin-bottom: 0.4rem;
+        }
+        .spec-lbl {
+            font-size: var(--text-label); letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--stone-500);
+        }
+        @media (max-width: 600px) {
+            #specs { grid-template-columns: 1fr 1fr; }
+            .spec-cell:nth-child(2) { border-right: none; }
+            .spec-cell:nth-child(3) { border-right: 1px solid var(--stone-300); }
+        }
+
+        /* ══════════════════════════════════════════
+           ABOUT SECTION
+        ══════════════════════════════════════════ */
+        #about {
+            background: var(--bg-main);
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: clamp(3rem, 6vw, 7rem); align-items: center;
+            padding: clamp(4rem,8vw,8rem) clamp(2rem,6vw,6rem);
+            border-top: 1px solid var(--stone-300);
+        }
+        .about-tag {
+            font-size: var(--text-label); letter-spacing: 0.25em; text-transform: uppercase;
+            color: var(--stone-500); display: flex; align-items: center; gap: 0.75rem;
+            margin-bottom: clamp(1rem,2vw,1.5rem);
+        }
+        .about-tag::after { content: ''; flex: 1; height: 1px; background: var(--stone-300); max-width: 40px; }
+        .about-title {
+            font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.03em;
+            line-height: 1.05; color: var(--stone-900);
+            margin-bottom: clamp(1rem,2vw,1.5rem);
+        }
+        .about-body {
+            font-size: var(--text-body); font-weight: 300; line-height: 1.8;
+            color: var(--stone-600); max-width: 46ch;
+            margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+        }
+        .about-link {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 0.82rem; font-weight: 600; color: var(--stone-900);
+            text-decoration: none; border-bottom: 1px solid var(--stone-900);
+            padding-bottom: 2px; transition: opacity 0.25s;
+        }
+        .about-link:hover { opacity: 0.5; }
+        .about-visual {
+            aspect-ratio: 4/3; border-radius: 1.25rem; overflow: hidden;
+            background: linear-gradient(135deg, var(--stone-200) 0%, var(--stone-300) 100%);
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+        .about-visual-bg {
+            font-size: 9rem; font-weight: 700; letter-spacing: -0.06em;
+            color: rgba(28,28,28,0.1); line-height: 1; user-select: none;
+        }
+        @media (max-width: 768px) {
+            #about { grid-template-columns: 1fr; }
+            .about-visual { margin-bottom: 0; }
+        }
+
+        /* ══════════════════════════════════════════
+           FOOTER
+        ══════════════════════════════════════════ */
+        #site-footer {
+            background: var(--stone-900); color: var(--white);
+            padding: clamp(3rem,5vw,5rem) clamp(2rem,5vw,5rem);
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 2rem; flex-wrap: wrap;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .footer-brand {
+            font-size: 0.75rem; font-weight: 700; letter-spacing: 0.28em;
+            text-transform: uppercase;
+        }
+        .footer-brand em { color: rgba(255,255,255,0.3); font-style: normal; }
+        .footer-copy {
+            font-size: 0.68rem; letter-spacing: 0.12em;
+            color: rgba(255,255,255,0.3); text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar" aria-hidden="true"></div>
+
+<!-- ══ NAV ══ -->
+<nav id="main-nav" aria-label="Navegação principal">
+    <div class="nav-brand">AR<em>tools</em></div>
+    <ul class="nav-links">
+        <li><a href="#specs">Especificações</a></li>
+        <li><a href="#about">Sobre</a></li>
+        <li><a href="#">Comprar</a></li>
+    </ul>
+    <a href="#" class="nav-btn beam-button">Comprar agora</a>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero-pin-wrapper" aria-label="Hero da AR Pen">
+    <div id="hero-sticky">
+
+        <!-- ── Esquerda: texto ── -->
+        <div id="hero-content">
+            <div class="hero-kicker">
+                <span class="kicker-dot" aria-hidden="true"></span>
+                <span class="kicker-text">AR Pen — Titânio Série I</span>
+            </div>
+
+            <h1 id="hero-headline">
+                <span class="hl-line-wrap">
+                    <span class="hl-line">Escrever</span>
+                </span>
+                <span class="hl-line-wrap">
+                    <span class="hl-line accent">é uma</span>
+                </span>
+                <span class="hl-line-wrap">
+                    <span class="hl-line">arte.</span>
+                </span>
+            </h1>
+
+            <p class="hero-sub">
+                Esculpida em titânio grau aeroespacial.
+                Tinta de precisão 0,3 mm.
+                A caneta que transforma cada traço em intenção.
+            </p>
+
+            <div class="hero-price">
+                <span class="price-label">A partir de</span>
+                <span class="price-amount">R$&nbsp;1.290</span>
+                <span class="price-note">· frete grátis</span>
+            </div>
+
+            <div class="hero-ctas">
+                <a href="#" id="btn-comprar" class="btn-primary beam-button">
+                    Comprar agora
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <path d="M3 13L13 3M13 3H6M13 3V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+                <a href="#about" id="btn-saibamais" class="btn-ghost">
+                    Saiba mais
+                    <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                        <path d="M7 1v12M1 7l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- ── Vídeo: full-bleed background ── -->
+        <video
+            id="scroll-video"
+            src="../Flow_202604160715.mp4"
+            muted
+            playsinline
+            preload="auto"
+            aria-label="Animação da caneta AR Pen"
+        ></video>
+        <div class="video-overlay" aria-hidden="true"></div>
+
+        <!-- Badge top-right -->
+        <div class="hero-badge" aria-hidden="true">
+            <span class="badge-dot"></span>
+            Série Limitada
+        </div>
+
+        <!-- Scroll hint -->
+        <div class="scroll-hint" aria-hidden="true">
+            <span class="sh-label">Scroll</span>
+            <div class="sh-line"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div id="marquee-divider" aria-hidden="true" role="presentation">
+    <div class="marquee-container">
+        <div class="marquee-track">
+            <span class="mq-label">Titânio Aeroespacial</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Precisão 0,3 mm</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Design AR Original</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Feito à Mão no Brasil</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Garantia Vitalícia</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Série Limitada</span>
+            <span class="mq-sep"></span>
+        </div>
+        <div class="marquee-track" aria-hidden="true">
+            <span class="mq-label">Titânio Aeroespacial</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Precisão 0,3 mm</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Design AR Original</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Feito à Mão no Brasil</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Garantia Vitalícia</span>
+            <span class="mq-sep"></span>
+            <span class="mq-label">Série Limitada</span>
+            <span class="mq-sep"></span>
+        </div>
+    </div>
+</div>
+
+<!-- ══ SPECS ══ -->
+<section id="specs" aria-label="Especificações da AR Pen">
+    <div class="spec-cell reveal">
+        <div class="spec-num" data-count="0.3">0,3</div>
+        <div class="spec-lbl">mm · precisão</div>
+    </div>
+    <div class="spec-cell reveal reveal-d1">
+        <div class="spec-num">Ti</div>
+        <div class="spec-lbl">Titânio aeroespacial</div>
+    </div>
+    <div class="spec-cell reveal reveal-d2">
+        <div class="spec-num">∞</div>
+        <div class="spec-lbl">Garantia vitalícia</div>
+    </div>
+    <div class="spec-cell reveal reveal-d3">
+        <div class="spec-num" data-count="12">12g</div>
+        <div class="spec-lbl">Peso equilibrado</div>
+    </div>
+</section>
+
+<!-- ══ ABOUT ══ -->
+<section id="about" aria-label="Sobre a AR Pen">
+    <div>
+        <p class="about-tag reveal">01 / Filosofia</p>
+        <h2 class="about-title reveal reveal-d1">
+            Crafted for<br>permanence.
+        </h2>
+        <p class="about-body reveal reveal-d2">
+            A AR Pen nasceu da obsessão com o detalhe. Cada milímetro foi pensado
+            para que a caneta desapareça na sua mão — e o pensamento flua sem obstáculos.
+            Não é um acessório. É uma extensão de quem você é.
+        </p>
+        <a href="#" class="about-link reveal reveal-d3" aria-label="Ver mais sobre a caneta">
+            Conhecer a caneta
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+    </div>
+    <div class="about-visual reveal reveal-d2" aria-hidden="true">
+        <span class="about-visual-bg">AR</span>
+    </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer id="site-footer">
+    <div class="footer-brand">AR<em>tools</em></div>
+    <p class="footer-copy">© 2025 ARtools · Todos os direitos reservados.</p>
+</footer>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS — GSAP + ScrollTrigger + Lenis
+     (cada módulo tem try/catch independente)
+══════════════════════════════════════════ -->
+<script>
+(function () {
+    'use strict';
+
+    /* ─── 1. REGISTRA SCROLLTRIGGER ─── */
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+    }
+
+    /* ─── 2. LENIS SMOOTH SCROLL ─── */
+    let lenisActive = false;
+    try {
+        if (typeof Lenis !== 'undefined') {
+            const lenis = new Lenis({
+                duration: 1.2,
+                easing: function(t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+                smoothWheel: true,
+            });
+
+            // Loop RAF
+            function rafLoop(time) {
+                lenis.raf(time);
+                requestAnimationFrame(rafLoop);
+            }
+            requestAnimationFrame(rafLoop);
+
+            // Conecta ao ScrollTrigger
+            if (typeof ScrollTrigger !== 'undefined') {
+                lenis.on('scroll', ScrollTrigger.update);
+                gsap.ticker.add(function(time) { lenis.raf(time * 1000); });
+                gsap.ticker.lagSmoothing(0);
+            }
+
+            // Progresso para a barra
+            lenis.on('scroll', function(e) {
+                const bar = document.getElementById('progress-bar');
+                if (bar) bar.style.width = (e.progress * 100) + '%';
+            });
+
+            lenisActive = true;
+        }
+    } catch (e) {
+        console.warn('[AR Pen] Lenis não disponível:', e.message);
+    }
+
+    /* ─── 3. NAV SCROLL BEHAVIOR ─── */
+    window.addEventListener('scroll', function() {
+        const nav = document.getElementById('main-nav');
+        if (!nav) return;
+        if (window.scrollY > 40) {
+            nav.classList.add('scrolled');
+        } else {
+            nav.classList.remove('scrolled');
+        }
+
+        // Barra de progresso — fallback sem Lenis
+        if (!lenisActive) {
+            const bar = document.getElementById('progress-bar');
+            if (bar) {
+                const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+                bar.style.width = Math.min(pct * 100, 100) + '%';
+            }
+        }
+    }, { passive: true });
+
+    /* ─── 4. SCROLL-DRIVEN VIDEO SCRUB ───
+       Fix do travamento: usamos RAF para throttle dos seeks.
+       O browser trava quando recebe currentTime muito rápido
+       em frames que não são keyframes (I-frames).
+       Solução: acumulamos o targetTime e só fazemos seek
+       uma vez por frame de animation.
+    ─── */
+    try {
+        const video = document.getElementById('scroll-video');
+        if (!video) throw new Error('video não encontrado');
+
+        let targetTime = 0;
+        let isSeeking = false;
+        let rafId = null;
+
+        /* RAF loop — aplica o seek uma vez por frame */
+        function applySeek() {
+            rafId = null;
+            if (!video.duration || isNaN(video.duration)) return;
+            if (Math.abs(video.currentTime - targetTime) > 0.01) {
+                video.currentTime = targetTime;
+            }
+        }
+
+        function scheduleSeek(t) {
+            targetTime = Math.min(Math.max(t, 0), video.duration || 0);
+            if (!rafId) {
+                rafId = requestAnimationFrame(applySeek);
+            }
+        }
+
+        function setupScrub() {
+            const duration = video.duration;
+            if (!duration || isNaN(duration) || duration === Infinity) return;
+
+            /* Pré-carrega toda a range do vídeo tocando e pausando */
+            video.play().then(function() {
+                video.pause();
+                video.currentTime = 0;
+            }).catch(function() {});
+
+            if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+                ScrollTrigger.create({
+                    trigger: '#hero-pin-wrapper',
+                    start: 'top top',
+                    end: 'bottom bottom',
+                    scrub: 1,
+                    onUpdate: function(self) {
+                        scheduleSeek(self.progress * duration);
+                    },
+                });
+
+                /* Parallax leve no conteúdo */
+                gsap.to('#hero-content', {
+                    y: '-8%',
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: '#hero-pin-wrapper',
+                        start: 'top top',
+                        end: 'bottom bottom',
+                        scrub: 1.5,
+                    }
+                });
+
+                /* Fade-out suave na última parte */
+                gsap.to('#hero-content', {
+                    opacity: 0,
+                    ease: 'power1.in',
+                    scrollTrigger: {
+                        trigger: '#hero-pin-wrapper',
+                        start: '78% top',
+                        end: '94% top',
+                        scrub: true,
+                    }
+                });
+            }
+        }
+
+        /* Aguarda metadados */
+        if (video.readyState >= 1) {
+            setupScrub();
+        } else {
+            video.addEventListener('loadedmetadata', setupScrub, { once: true });
+        }
+
+        video.load();
+
+    } catch (e) {
+        console.warn('[AR Pen] Scrub do vídeo:', e.message);
+    }
+
+    /* ─── 5. INTERSECTION OBSERVER — seções abaixo ─── */
+    const revealObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                revealObs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(function(el) {
+        revealObs.observe(el);
+    });
+
+    /* ─── 6. ABOUT SECTION — GSAP reveais ─── */
+    try {
+        if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+            gsap.from('.about-visual', {
+                x: 50, opacity: 0, duration: 1.3, ease: 'power4.out',
+                scrollTrigger: { trigger: '#about', start: 'top 72%' }
+            });
+        }
+    } catch (e) {}
+
+})();
+</script>
+
+</body>
+</html>
