@@ -1,0 +1,13 @@
+# Recursos de desenvolvimento (não vão para o deploy)
+_dev/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+
+# Logs
+*.log

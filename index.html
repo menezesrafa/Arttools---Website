@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLOW — Precisão Redefinida por ARTOOLS</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis Smooth Scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+  <!-- SplitType -->
+  <script src="https://unpkg.com/split-type"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ══ REFINEMENT LAYER ═══════════════════════════════════════════════ -->
+
+<!-- Custom cursor -->
+<div id="cursor-dot"  aria-hidden="true"></div>
+<div id="cursor-ring" aria-hidden="true"></div>
+
+<!-- Scroll progress bar -->
+<div id="scroll-progress" aria-hidden="true"></div>
+
+<!-- Section HUD -->
+<div id="section-hud" aria-hidden="true">
+  <span id="hud-num">01</span>
+  <div class="hud-line"></div>
+  <span class="hud-total">04</span>
+</div>
+
+<!-- ══ NAVIGATION ═════════════════════════════════════════════════════ -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">ARTOOLS</a>
+
+  <ul class="nav-links">
+    <li><a href="#">Coleção</a></li>
+    <li><a href="#">Fabricação</a></li>
+    <li><a href="#">Materiais</a></li>
+    <li><a href="#">Editorial</a></li>
+  </ul>
+
+  <a href="#" class="nav-cta">Comprar Agora</a>
+</nav>
+
+
+<!-- ══ HERO SCENE ═════════════════════════════════════════════════════ -->
+<section class="hero-scene" id="hero-scene">
+  <div class="hero-sticky" id="hero-sticky">
+
+    <!-- FULLSCREEN CANVAS (frames rendered here) -->
+    <div class="hero-video-wrap">
+      <canvas id="hero-canvas"></canvas>
+    </div>
+
+    <!-- Hidden video used only for decoding -->
+    <video
+      id="hero-video"
+      src="assets/media/flow.mp4"
+      muted
+      playsinline
+      preload="auto"
+      webkit-playsinline
+      style="display:none;position:absolute;pointer-events:none;"
+    ></video>
+
+    <!-- Gradient overlays -->
+    <div class="overlay-top"></div>
+    <div class="overlay-bottom"></div>
+    <div class="overlay-vignette"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- Floating chips -->
+    <div class="detail-chip chip-material" id="chip-material">
+      <div class="chip-label">Material</div>
+      <div class="chip-value">Liga de Titânio</div>
+    </div>
+
+    <div class="detail-chip chip-weight" id="chip-weight">
+      <div class="chip-label">Peso</div>
+      <div class="chip-value">28,4g</div>
+    </div>
+
+    <div class="detail-chip chip-series" id="chip-series">
+      <div class="chip-label">Série</div>
+      <div class="chip-value">Precisão 01</div>
+    </div>
+
+    <!-- Main content overlay -->
+    <div class="hero-content">
+
+      <!-- Eyebrow -->
+      <div class="hero-eyebrow" id="hero-eyebrow">
+        <div class="eyebrow-line"></div>
+        <span class="eyebrow-text">ARTOOLS — A Caneta FLOW</span>
+      </div>
+
+      <!-- Headline -->
+      <div class="hero-headline" aria-label="Where precision meets pure intention.">
+        <span class="hero-headline-line">
+          <span class="hero-headline-inner" id="hl-1">Onde precisão</span>
+          </span>
+          <span class="hero-headline-line">
+          <span class="hero-headline-inner outline" id="hl-2">encontra pura</span>
+          </span>
+          <span class="hero-headline-line">
+          <span class="hero-headline-inner" id="hl-3">intenção.</span>
+        </span>
+      </div>
+
+      <!-- Bottom row: subtitle + price + actions -->
+      <div class="hero-bottom-row">
+
+        <p class="hero-subtitle" id="hero-subtitle">
+          Projetada para criadores que se recusam a ceder.<br />
+          Fluida, precisa e construída para durar uma vida.
+        </p>
+
+        <div class="hero-actions-col" id="hero-actions-col">
+          <div class="hero-price">
+            <div class="hero-price-label">A partir de</div>
+            <div class="hero-price-value">$320</div>
+          </div>
+          <div class="hero-buttons">
+            <a href="#" class="btn-primary">
+              Descobrir Flow
+              <svg class="btn-arrow" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 6.5h11M7 2l5 4.5-5 4.5"/>
+              </svg>
+            </a>
+            <a href="#" class="btn-secondary">Ver detalhes</a>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /hero-content -->
+
+    <!-- Scroll indicator (right side) -->
+    <div class="scroll-indicator" id="scroll-indicator">
+      <span class="scroll-indicator-text">Role</span>
+      <div class="scroll-indicator-line"></div>
+    </div>
+
+    <!-- Video progress bar (bottom edge) -->
+    <div class="video-progress-wrap">
+      <div class="video-progress-fill" id="video-progress-fill"></div>
+    </div>
+
+    <!-- Buffer loading overlay -->
+    <div id="hero-loading" class="hero-loading">
+      <div class="hero-loading-inner">
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        </div>
+        <span class="loading-label">Carregando</span>
+      </div>
+    </div>
+
+  </div><!-- /hero-sticky -->
+</section><!-- /hero-scene -->
+
+
+<!-- ══ SEGUNDA DOBRA — FEATURES ═════════════════════════════════════════ -->
+<section class="features-section" id="features">
+
+  <!-- Background layers -->
+  <div class="feat-bg"></div>
+  <div class="feat-noise"></div>
+  <div class="feat-dot-grid" aria-hidden="true"></div>
+
+  <div class="features-container">
+
+    <!-- ── LADO ESQUERDO: accordion ─────────────────────────────────── -->
+    <div class="features-left" id="feat-left">
+
+      <div class="feat-eyebrow" id="feat-eyebrow">
+        <div class="feat-eyebrow-line"></div>
+        <span>Tecnologia FLOW</span>
+      </div>
+
+      <h2 class="feat-headline" id="feat-headline">
+        <span class="feat-hl-wrap"><span class="feat-hl-inner">Engenharia que</span></span>
+        <span class="feat-hl-wrap"><span class="feat-hl-inner feat-hl-outline">você sente</span></span>
+        <span class="feat-hl-wrap"><span class="feat-hl-inner">ao escrever.</span></span>
+      </h2>
+
+      <p class="feat-intro" id="feat-intro">
+        Cada componente da FLOW é o resultado de anos de pesquisa colaborativa entre
+        ateliês suíços, laboratórios de materiais aeroespaciais e artistas de elite.
+      </p>
+
+      <!-- Accordion -->
+      <div class="feat-accordion" id="feat-accordion">
+
+        <div class="acc-item" data-index="0">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Engenharia Suíça de Precisão</span>
+            <span class="acc-tag">Calibração ±0,001 mm</span>
+          </button>
+          <div class="acc-body">
+            <p>Desenvolvido em parceria com relojoeiros de Genebra, o mecanismo interno da FLOW é calibrado com tolerância de 0,001 mm — o mesmo padrão exigido em movimentos de relógio de alta complicação. O resultado é um fluxo de tinta absolutamente constante, sem variação de pressão entre o primeiro e o último traço.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="1">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Liga de Alumínio Aeroespacial 7075-T6</span>
+            <span class="acc-tag">40% mais leve que o aço</span>
+          </button>
+          <div class="acc-body">
+            <p>O corpo da FLOW é usinado a partir de um bloco sólido de alumínio 7075-T6 — a mesma liga utilizada na estrutura de aeronaves militares e foguetes da SpaceX. Com 40% do peso do aço e resistência equivalente ao titânio convencional, ela oferece equilíbrio perfeito sem sacrificar durabilidade.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="2">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Tinta Nanocerâmica de Fluxo Permanente</span>
+            <span class="acc-tag">Partículas de 200 nanômetros</span>
+          </button>
+          <div class="acc-body">
+            <p>Formulada com pigmentos nanocerâmicos de 200 nm de diâmetro, a tinta FLOW é resistente a UV, água e solventes. Permanece viva por mais de 200 anos sem desbotamento documentado — utilizada por arquivos nacionais e museus europeus para preservação de acervo histórico.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="3">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Ponta de Irídio Polido a Laser</span>
+            <span class="acc-tag">10× mais durável que tungstênio</span>
+          </button>
+          <div class="acc-body">
+            <p>A ponta é formada por um grão de irídio puro, polido a laser com rugosidade superficial inferior a Ra 0,01 μm. O irídio é um dos metais mais raros e resistentes do planeta — mantém a geometria exata do traço por décadas de uso intenso, sem perda perceptível de desempenho.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="4">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Revestimento Termoadaptativo DLC</span>
+            <span class="acc-tag">Dureza 9H · Grip sem suor</span>
+          </button>
+          <div class="acc-body">
+            <p>A superfície recebe tratamento Diamond-Like Carbon (DLC) aplicado por deposição a vácuo PVD — o mesmo processo usado em relógios Rolex Submariner e bisturis cirúrgicos. Dureza 9H na escala Mohs, termicamente neutra ao toque, elimina transpiração e garante grip preciso em qualquer ambiente.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="5">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Recarga Pressurizada em 8 Segundos</span>
+            <span class="acc-tag">3 meses de escrita contínua</span>
+          </button>
+          <div class="acc-body">
+            <p>O sistema de cartucho pressurizado com válvula de precisão permite troca completa em 8 segundos — sem derramar, sem tocar na tinta. Cada cartucho FLOW contém 2,4 ml de tinta nanocerâmica, suficientes para 90 dias de uso intenso. Compatível com o sistema universal FLOW Refill.</p>
+          </div>
+        </div>
+
+      </div><!-- /accordion -->
+    </div><!-- /feat-left -->
+
+    <!-- ── LADO DIREITO: imagem do produto ──────────────────────────── -->
+    <div class="features-right" id="feat-right">
+
+      <div class="feat-image-wrap" id="feat-image-wrap">
+        <!-- Ambient glow behind image -->
+        <div class="feat-glow"></div>
+
+        <img
+          src="assets/images/flow-pen-product.png"
+          alt="Caneta FLOW — ARTOOLS Precision Series 01"
+          class="feat-image"
+          id="feat-image"
+        />
+
+        <!-- Floating specs badges -->
+        <div class="feat-badge feat-badge-1" id="fb-1">
+          <div class="fb-value">28,4g</div>
+          <div class="fb-label">Peso total</div>
+        </div>
+
+        <div class="feat-badge feat-badge-2" id="fb-2">
+          <div class="fb-value">7075-T6</div>
+          <div class="fb-label">Liga aeroespacial</div>
+        </div>
+
+        <div class="feat-badge feat-badge-3" id="fb-3">
+          <div class="fb-value">±0,001mm</div>
+          <div class="fb-label">Tolerância suíça</div>
+        </div>
+
+        <!-- Corner label -->
+        <div class="feat-corner-label">
+          <span>FLOW</span>
+          <span class="feat-corner-sub">Precision Series 01</span>
+        </div>
+      </div>
+
+    </div><!-- /feat-right -->
+  </div><!-- /features-container -->
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     TERCEIRA DOBRA — STATS + VEREDICTO + CTA
+══════════════════════════════════════════════════════════════════ -->
+
+<!-- ── PARTE A: Os Números ─────────────────────────────────────────── -->
+<section class="stats-section" id="stats">
+  <div class="stats-noise"></div>
+  <div class="stats-stripe" aria-hidden="true"></div>
+
+  <div class="stats-inner">
+
+    <div class="stats-header" id="stats-header">
+      <div class="stats-eyebrow">
+        <div class="s-line"></div>
+        <span>Em Números</span>
+      </div>
+      <h2 class="stats-title" id="stats-title">
+        <span class="s-wrap"><span class="s-inner">Décadas de pesquisa.</span></span>
+        <span class="s-wrap"><span class="s-inner s-outline">Um único instrumento.</span></span>
+      </h2>
+    </div>
+
+    <div class="stats-grid" id="stats-grid">
+
+      <div class="stat-card" data-count="12" data-suffix=" anos">
+        <div class="stat-num"><span class="stat-value">0</span><span class="stat-unit">anos</span></div>
+        <div class="stat-label">de pesquisa e desenvolvimento</div>
+        <div class="stat-desc">Tempo entre o primeiro protótipo e a versão final aprovada pelos artistas consultores</div>
+      </div>
+
+      <div class="stat-card" data-count="47" data-suffix="">
+        <div class="stat-num"><span class="stat-value">0</span><span class="stat-unit">peças</span></div>
+        <div class="stat-label">componentes internos</div>
+        <div class="stat-desc">Cada um usinado individualmente, inspecionado por óptica de precisão antes da montagem</div>
+      </div>
+
+      <div class="stat-card" data-count="3" data-suffix="">
+        <div class="stat-num"><span class="stat-value">0</span><span class="stat-unit">países</span></div>
+        <div class="stat-label">de fabricação colaborativa</div>
+        <div class="stat-desc">Suíça (mecanismo), Japão (ponta de irídio) e Alemanha (revestimento DLC)</div>
+      </div>
+
+      <div class="stat-card stat-card-alt">
+        <div class="stat-num">
+          <span class="stat-value-inf">∞</span>
+        </div>
+        <div class="stat-label">garantia de vida útil</div>
+        <div class="stat-desc">Qualquer defeito de material ou fabricação. Para sempre. Sem asterisco.</div>
+      </div>
+
+    </div><!-- /stats-grid -->
+
+  </div>
+</section>
+
+<!-- ── PARTE B: O Veredicto — dark section ─────────────────────────── -->
+<div class="section-bridge" aria-hidden="true"></div>
+
+<section class="verdict-section" id="verdict">
+  <div class="vd-noise"></div>
+  <canvas id="star-canvas" aria-hidden="true"></canvas>
+
+  <!-- Depoimento -->
+  <div class="vd-quote-wrap" id="vd-quote-wrap">
+    <div class="vd-quote-mark">"</div>
+    <blockquote class="vd-quote" id="vd-quote">
+      A FLOW não é uma caneta. É uma extensão do pensamento —
+      o único instrumento que nunca ficou entre mim e a ideia.
+    </blockquote>
+    <div class="vd-attribution" id="vd-attr">
+      <div class="vd-attr-line"></div>
+      <div>
+        <div class="vd-attr-name">Marco Aurelius</div>
+        <div class="vd-attr-role">Diretor Criativo, Studio Forma — Milão</div>
+      </div>
+    </div>
+    <div class="vd-stars" id="vd-stars">
+      <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+    </div>
+  </div>
+
+  <!-- Marquee imprensa -->
+  <div class="vd-marquee-wrap" id="vd-marquee">
+    <div class="vd-marquee-track">
+      <div class="vd-marquee-content">
+        <span>Wallpaper*</span><em>Instrumento do Ano</em>
+        <span>Monocle</span><em>Melhor de Design</em>
+        <span>Dezeen</span><em>Obra-Prima Funcional</em>
+        <span>Gear Patrol</span><em>5 estrelas</em>
+        <span>Kinfolk</span><em>Objeto para a vida toda</em>
+        <span>It's Nice That</span><em>Distinção Editorial</em>
+        <span>Wallpaper*</span><em>Instrumento do Ano</em>
+        <span>Monocle</span><em>Melhor de Design</em>
+        <span>Dezeen</span><em>Obra-Prima Funcional</em>
+        <span>Gear Patrol</span><em>5 estrelas</em>
+        <span>Kinfolk</span><em>Objeto para a vida toda</em>
+        <span>It's Nice That</span><em>Distinção Editorial</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- Divisor -->
+  <div class="vd-divider" id="vd-divider"></div>
+
+  <!-- Pricing -->
+  <div class="vd-pricing" id="vd-pricing">
+
+    <div class="vd-pricing-label">Escolha a sua</div>
+
+    <div class="vd-cards">
+
+      <div class="vd-card" id="vdc-1">
+        <div class="vdc-badge">Mais popular</div>
+        <div class="vdc-name">FLOW Standard</div>
+        <div class="vdc-desc">Alumínio 7075-T6 · Revestimento DLC · Ponta de irídio</div>
+        <div class="vdc-price">
+          <span class="vdc-from">a partir de</span>
+          <span class="vdc-amount">R$&nbsp;1.890</span>
+        </div>
+        <ul class="vdc-features">
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Mecanismo suíço calibrado</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>1 cartucho nanocerâmico</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Estojo de couro italiano</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Garantia vitalícia</li>
+        </ul>
+        <a href="#" class="vdc-btn vdc-btn-primary">
+          Comprar agora
+          <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5h11M7 2l5 4.5-5 4.5"/></svg>
+        </a>
+      </div>
+
+      <div class="vd-card vd-card-premium" id="vdc-2">
+        <div class="vdc-badge vdc-badge-gold">Edição limitada</div>
+        <div class="vdc-name">FLOW Edition</div>
+        <div class="vdc-desc">Titânio grau 5 · PVD ouro 18k · Gravação a laser inclusa</div>
+        <div class="vdc-price">
+          <span class="vdc-from">a partir de</span>
+          <span class="vdc-amount">R$&nbsp;3.490</span>
+        </div>
+        <ul class="vdc-features">
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Tudo do Standard, mais:</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Gravação personalizada a laser</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Certificado numerado de autenticidade</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>3 cartuchos · Box premium</li>
+        </ul>
+        <a href="#" class="vdc-btn vdc-btn-gold">
+          Encomendar
+          <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5h11M7 2l5 4.5-5 4.5"/></svg>
+        </a>
+      </div>
+
+    </div><!-- /vd-cards -->
+
+    <p class="vd-footnote">Entrega em até 5 dias úteis · Devolução sem custo em 30 dias · Parcelamento em 12×</p>
+
+  </div><!-- /vd-pricing -->
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     QUARTA DOBRA — MANIFESTO COM VÍDEO + GLOW CARD
+══════════════════════════════════════════════════════════════════ -->
+<section class="manifesto-section" id="manifesto">
+
+  <!-- Vídeo de fundo em autoplay (loop) -->
+  <div class="mf-video-wrap">
+    <video
+      class="mf-video"
+      id="mf-video"
+      src="assets/media/flow.mp4"
+      autoplay muted loop playsinline
+      preload="auto"
+    ></video>
+  </div>
+
+  <!-- Overlays e vinheta -->
+  <div class="mf-overlay-top"></div>
+  <div class="mf-overlay-bottom"></div>
+  <div class="mf-overlay-center"></div>
+
+  <!-- Orbs de luz ambiente -->
+  <div class="mf-orb mf-orb-1"></div>
+  <div class="mf-orb mf-orb-2"></div>
+  <div class="mf-orb mf-orb-3"></div>
+
+  <!-- Conteúdo central -->
+  <div class="mf-inner" id="mf-inner">
+
+    <!-- Eyebrow acima do card -->
+    <div class="mf-eyebrow" id="mf-eyebrow">
+      <div class="mf-eyebrow-dot"></div>
+      <span>Manifesto FLOW</span>
+      <div class="mf-eyebrow-dot"></div>
+    </div>
+
+    <!-- ─── CARD COM GLOW GIRANDO ─────────────────────────────────── -->
+    <div class="mf-card-wrap" id="mf-card-wrap">
+      <!-- Spinning conic gradient beam (the glow border) -->
+      <div class="mf-beam" aria-hidden="true"></div>
+
+      <!-- Glow estático por baixo (ambient) -->
+      <div class="mf-card-glow" aria-hidden="true"></div>
+
+      <!-- Interior do card (glass) -->
+      <div
+        class="mf-card"
+        id="mf-card"
+        onmousemove="
+          const r=this.getBoundingClientRect();
+          this.style.setProperty('--mx',(event.clientX-r.left)+'px');
+          this.style.setProperty('--my',(event.clientY-r.top)+'px');
+        "
+      >
+        <!-- Flashlight interior -->
+        <div class="mf-flashlight" aria-hidden="true"></div>
+
+        <!-- Top decorative line -->
+        <div class="mf-card-top-line" aria-hidden="true"></div>
+
+        <!-- Badge de série -->
+        <div class="mf-series-badge" id="mf-badge">
+          <span class="mf-badge-dot"></span>
+          <span>ARTOOLS · FLOW · 2025</span>
+        </div>
+
+        <!-- Headline do manifesto -->
+        <div class="mf-headline-wrap">
+          <h2 class="mf-headline" id="mf-headline">
+            <span class="mf-hl-row"><span class="mf-hl-mask"><span class="mf-hl-inner">Para os que nunca</span></span></span>
+            <span class="mf-hl-row"><span class="mf-hl-mask mf-hl-outline-row"><span class="mf-hl-inner mf-hl-out">param de criar.</span></span></span>
+          </h2>
+        </div>
+
+        <!-- Corpo do manifesto -->
+        <p class="mf-body" id="mf-body">
+          Cada linha que você traça carrega uma ideia que o mundo ainda não viu.
+          A FLOW existe para garantir que nada — nenhum instrumento, nenhuma fricção,
+          nenhum limite técnico — fique entre você e o que precisa ser feito.
+        </p>
+
+        <!-- Divisor com pontos -->
+        <div class="mf-divider-dots" id="mf-div-dots">
+          <span></span><span></span><span></span>
+        </div>
+
+        <!-- Stats inline -->
+        <div class="mf-inline-stats" id="mf-stats">
+          <div class="mf-stat">
+            <span class="mf-stat-n">12</span>
+            <span class="mf-stat-l">anos de P&D</span>
+          </div>
+          <div class="mf-stat-sep"></div>
+          <div class="mf-stat">
+            <span class="mf-stat-n">47</span>
+            <span class="mf-stat-l">componentes</span>
+          </div>
+          <div class="mf-stat-sep"></div>
+          <div class="mf-stat">
+            <span class="mf-stat-n">∞</span>
+            <span class="mf-stat-l">garantia</span>
+          </div>
+        </div>
+
+        <!-- CTA com shimmer border giratório -->
+        <div class="mf-cta-wrap" id="mf-cta">
+          <a href="#" class="mf-cta-btn">
+            <!-- Mini beam no botão também -->
+            <span class="mf-btn-beam" aria-hidden="true"></span>
+            <span class="mf-btn-inner">
+              Começar agora
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 6.5h11M7 2l5 4.5-5 4.5"/>
+              </svg>
+            </span>
+          </a>
+          <span class="mf-cta-sub">Frete grátis · Entrega em 5 dias</span>
+        </div>
+
+        <!-- Corner decoration -->
+        <div class="mf-corner mf-corner-tl" aria-hidden="true"></div>
+        <div class="mf-corner mf-corner-tr" aria-hidden="true"></div>
+        <div class="mf-corner mf-corner-bl" aria-hidden="true"></div>
+        <div class="mf-corner mf-corner-br" aria-hidden="true"></div>
+
+      </div><!-- /mf-card -->
+    </div><!-- /mf-card-wrap -->
+
+    <!-- Rodapé da seção -->
+    <p class="mf-footer-text" id="mf-footer">
+      Um instrumento. Uma decisão. Para sempre.
+    </p>
+
+  </div><!-- /mf-inner -->
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     REFINAMENTO FINAL — CSS
+══════════════════════════════════════════════════════════════════ -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     REFINAMENTO FINAL — JS
+══════════════════════════════════════════════════════════════════ -->
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
