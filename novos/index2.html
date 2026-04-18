@@ -1,0 +1,3678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLOW — Precisão Redefinida por ARTOOLS</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis Smooth Scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+  <!-- SplitType -->
+  <script src="https://unpkg.com/split-type"></script>
+
+  <style>
+    /* ─── DESIGN TOKENS ────────────────────────────────────────────── */
+    :root {
+      --white:        #FFFFFF;
+      --off-white:    #F5F5F0;
+      --canvas:       #EAEAE5;
+      --stone-100:    #E0E0DB;
+      --stone-200:    #D0D0CB;
+      --stone-300:    #BEBEBB;
+      --stone-400:    #A0A09E;
+      --stone-500:    #8B8B88;
+      --stone-600:    #6B6B69;
+      --stone-700:    #4A4A48;
+      --stone-800:    #2E2E2D;
+      --stone-900:    #1C1C1C;
+      --black:        #000000;
+
+      --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+
+      --shadow-md:    0 4px 16px rgba(0,0,0,.15), 0 2px 6px rgba(0,0,0,.1);
+      --shadow-lg:    0 20px 60px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.15);
+    }
+
+    /* ─── RESET ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--stone-900);
+      color: var(--white);
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.15) transparent;
+    }
+
+    ::selection { background: var(--white); color: var(--stone-900); }
+
+    /* ─── NAVIGATION ────────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+
+    /* Top vignette gradient behind nav */
+    .nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+      transition: opacity .4s ease;
+    }
+    .nav.scrolled::before { opacity: 0; }
+    .nav.scrolled {
+      background: rgba(28,28,28,.82);
+      backdrop-filter: blur(20px) saturate(1.3);
+      -webkit-backdrop-filter: blur(20px) saturate(1.3);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+
+    .nav-logo {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: .68rem;
+      font-weight: 400;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.6);
+      text-decoration: none;
+      position: relative;
+      transition: color .3s ease;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--white);
+      transition: width .4s var(--ease-out);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      padding: .55rem 1.4rem;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 100px;
+      transition: all .3s var(--ease-smooth);
+      backdrop-filter: blur(8px);
+    }
+    .nav-cta:hover {
+      background: var(--white);
+      color: var(--stone-900);
+      border-color: var(--white);
+    }
+
+    /* ─── HERO SCENE (scroll space) ─────────────────────────────────── */
+    .hero-scene {
+      position: relative;
+      height: 320vh;
+    }
+
+    /* ─── HERO STICKY ────────────────────────────────────────────────── */
+    .hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* ─── FULLSCREEN CANVAS ──────────────────────────────────────────── */
+    .hero-video-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    #hero-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transform: scale(1.06);
+      /* GPU-composited layer for zero-overhead repaints */
+      will-change: transform;
+    }
+
+    /* ─── GRADIENT OVERLAYS ──────────────────────────────────────────── */
+    /* Top — covers nav area */
+    .overlay-top {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 35%;
+      background: linear-gradient(to bottom, rgba(0,0,0,.7) 0%, transparent 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Bottom — covers content area */
+    .overlay-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 65%;
+      background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.4) 55%, transparent 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Subtle vignette edges */
+    .overlay-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.35) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Noise layer */
+    .noise-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      opacity: .03;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* ─── HERO CONTENT OVERLAY ───────────────────────────────────────── */
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 5vw 4.5rem;
+    }
+
+    /* ─── EYEBROW ────────────────────────────────────────────────────── */
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .eyebrow-line {
+      width: 28px;
+      height: 1px;
+      background: rgba(255,255,255,.4);
+    }
+    .eyebrow-text {
+      font-size: .62rem;
+      font-weight: 500;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.5);
+    }
+
+    /* ─── HEADLINE ───────────────────────────────────────────────────── */
+    .hero-headline {
+      margin-bottom: 1.75rem;
+    }
+    .hero-headline-line {
+      display: block;
+      overflow: hidden;
+      line-height: 1.0;
+    }
+    .hero-headline-inner {
+      display: block;
+      font-size: clamp(3.2rem, 7vw, 7.5rem);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: var(--white);
+      transform: translateY(110%);
+      opacity: 0;
+    }
+    .hero-headline-inner.outline {
+      -webkit-text-stroke: 1.5px rgba(255,255,255,.35);
+      color: transparent;
+    }
+
+    /* ─── BOTTOM ROW (subtitle + actions) ───────────────────────────── */
+    .hero-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
+      align-items: flex-end;
+    }
+
+    /* Subtitle */
+    .hero-subtitle {
+      font-size: clamp(.85rem, 1.15vw, 1rem);
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(255,255,255,.55);
+      max-width: 440px;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    /* Actions column */
+    .hero-actions-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.5rem;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    /* Price */
+    .hero-price {
+      text-align: right;
+    }
+    .hero-price-label {
+      font-size: .58rem;
+      font-weight: 500;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      margin-bottom: .2rem;
+    }
+    .hero-price-value {
+      font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+      font-weight: 300;
+      letter-spacing: -.03em;
+      color: var(--white);
+    }
+
+    /* Buttons */
+    .hero-buttons {
+      display: flex;
+      align-items: center;
+      gap: .875rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--stone-900);
+      background: var(--white);
+      padding: .85rem 2rem;
+      border-radius: 100px;
+      border: 1px solid var(--white);
+      position: relative;
+      overflow: hidden;
+      transition: all .35s var(--ease-smooth);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,0,0,.08), transparent);
+      transform: skewX(-15deg);
+      transition: left .6s var(--ease-out);
+    }
+    .btn-primary:hover::before { left: 160%; }
+    .btn-primary:hover {
+      background: var(--off-white);
+      box-shadow: 0 8px 30px rgba(0,0,0,.35);
+      transform: translateY(-2px);
+    }
+    .btn-arrow {
+      width: 13px; height: 13px;
+      transition: transform .3s var(--ease-out);
+    }
+    .btn-primary:hover .btn-arrow { transform: translateX(3px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .72rem;
+      font-weight: 400;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: rgba(255,255,255,.7);
+      padding: .85rem 1.75rem;
+      border-radius: 100px;
+      border: 1px solid rgba(255,255,255,.2);
+      position: relative;
+      transition: all .3s var(--ease-elastic);
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      background: rgba(255,255,255,.05);
+      white-space: nowrap;
+    }
+    .btn-secondary::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 100px;
+      opacity: 0;
+      transform: scale(1.05);
+      transition: all .4s var(--ease-out);
+    }
+    .btn-secondary:hover::after { opacity: 1; transform: scale(1); }
+    .btn-secondary:hover {
+      color: var(--white);
+      border-color: rgba(255,255,255,.4);
+      background: rgba(255,255,255,.1);
+    }
+
+    /* ─── FLOATING CHIPS ─────────────────────────────────────────────── */
+    .detail-chip {
+      position: absolute;
+      z-index: 20;
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(20px) saturate(1.5);
+      -webkit-backdrop-filter: blur(20px) saturate(1.5);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding: .85rem 1.2rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,.3);
+      opacity: 0;
+    }
+    .chip-label {
+      font-size: .52rem;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.4);
+      margin-bottom: .25rem;
+    }
+    .chip-value {
+      font-size: .88rem;
+      font-weight: 500;
+      color: rgba(255,255,255,.9);
+      letter-spacing: -.01em;
+    }
+
+    /* Chip positions */
+    .chip-material {
+      top: 22%;
+      right: 5vw;
+      transform: translateX(30px);
+    }
+    .chip-weight {
+      top: 38%;
+      right: 5vw;
+      transform: translateX(30px);
+    }
+    .chip-series {
+      top: 28%;
+      left: 5vw;
+      transform: translateX(-30px);
+    }
+
+    /* ─── SCROLL INDICATOR ───────────────────────────────────────────── */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 4.5rem;
+      right: 5vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .75rem;
+      z-index: 20;
+      opacity: 0;
+    }
+    .scroll-indicator-text {
+      font-size: .55rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.35);
+      writing-mode: vertical-rl;
+    }
+    .scroll-indicator-line {
+      width: 1px;
+      height: 48px;
+      background: rgba(255,255,255,.15);
+      position: relative;
+      overflow: hidden;
+    }
+    .scroll-indicator-line::after {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,.7);
+      animation: line-sweep 2.2s var(--ease-out) infinite;
+    }
+    @keyframes line-sweep {
+      0%   { top: -100%; }
+      60%  { top: 100%; }
+      100% { top: 100%; }
+    }
+
+    /* ─── VIDEO PROGRESS BAR ─────────────────────────────────────────── */
+    .video-progress-wrap {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: rgba(255,255,255,.1);
+      z-index: 30;
+    }
+    .video-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: rgba(255,255,255,.6);
+      transition: width .06s linear;
+    }
+
+    /* ─── SECTION AFTER HERO ─────────────────────────────────────────── */
+    .after-hero {
+      background: var(--off-white);
+      padding: 9rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .after-hero-content { max-width: 640px; }
+    .after-hero-label {
+      font-size: .62rem;
+      font-weight: 600;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--stone-400);
+      margin-bottom: 1.5rem;
+    }
+    .after-hero-title {
+      font-size: clamp(2rem, 4.5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+      color: var(--stone-900);
+      margin-bottom: 1.5rem;
+    }
+    .after-hero-text {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--stone-400);
+      line-height: 1.75;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--stone-900) 0%, var(--stone-400) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── BUFFER LOADING OVERLAY ─────────────────────────────────────── */
+    .hero-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--stone-900);
+      pointer-events: none;
+    }
+    .hero-loading-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .loading-bar-track {
+      width: 120px;
+      height: 1px;
+      background: rgba(255,255,255,.12);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: rgba(255,255,255,.7);
+      border-radius: 100px;
+      transition: width .1s linear;
+      animation: loading-pulse 1.8s var(--ease-smooth) infinite;
+    }
+    @keyframes loading-pulse {
+      0%   { width: 0%;   opacity: 1; }
+      70%  { width: 100%; opacity: 1; }
+      100% { width: 100%; opacity: 0; }
+    }
+    .loading-label {
+      font-size: .58rem;
+      font-weight: 500;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.3);
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav { padding: 1.1rem 1.5rem; }
+      .nav-links { display: none; }
+      .nav-cta { font-size: .65rem; padding: .5rem 1.1rem; }
+
+      .hero-content { padding: 0 1.5rem 3rem; }
+
+      .hero-headline-inner {
+        font-size: clamp(2.6rem, 11vw, 4.5rem);
+      }
+
+      .hero-bottom-row {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+
+      .hero-actions-col {
+        align-items: flex-start;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .hero-price { text-align: left; }
+
+      .chip-material, .chip-weight { display: none; }
+      .chip-series { top: 18%; }
+
+      .scroll-indicator { right: 1.5rem; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-buttons { flex-direction: column; align-items: flex-start; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ REFINEMENT LAYER ═══════════════════════════════════════════════ -->
+
+<!-- Custom cursor -->
+<div id="cursor-dot"  aria-hidden="true"></div>
+<div id="cursor-ring" aria-hidden="true"></div>
+
+<!-- Scroll progress bar -->
+<div id="scroll-progress" aria-hidden="true"></div>
+
+<!-- Section HUD -->
+<div id="section-hud" aria-hidden="true">
+  <span id="hud-num">01</span>
+  <div class="hud-line"></div>
+  <span class="hud-total">04</span>
+</div>
+
+<!-- ══ NAVIGATION ═════════════════════════════════════════════════════ -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">ARTOOLS</a>
+
+  <ul class="nav-links">
+    <li><a href="#">Coleção</a></li>
+    <li><a href="#">Fabricação</a></li>
+    <li><a href="#">Materiais</a></li>
+    <li><a href="#">Editorial</a></li>
+  </ul>
+
+  <a href="#" class="nav-cta">Comprar Agora</a>
+</nav>
+
+
+<!-- ══ HERO SCENE ═════════════════════════════════════════════════════ -->
+<section class="hero-scene" id="hero-scene">
+  <div class="hero-sticky" id="hero-sticky">
+
+    <!-- FULLSCREEN CANVAS (frames rendered here) -->
+    <div class="hero-video-wrap">
+      <canvas id="hero-canvas"></canvas>
+    </div>
+
+    <!-- Hidden video used only for decoding -->
+    <video
+      id="hero-video"
+      src="../Flow_202604160715.mp4"
+      muted
+      playsinline
+      preload="auto"
+      webkit-playsinline
+      style="display:none;position:absolute;pointer-events:none;"
+    ></video>
+
+    <!-- Gradient overlays -->
+    <div class="overlay-top"></div>
+    <div class="overlay-bottom"></div>
+    <div class="overlay-vignette"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- Floating chips -->
+    <div class="detail-chip chip-material" id="chip-material">
+      <div class="chip-label">Material</div>
+      <div class="chip-value">Liga de Titânio</div>
+    </div>
+
+    <div class="detail-chip chip-weight" id="chip-weight">
+      <div class="chip-label">Peso</div>
+      <div class="chip-value">28,4g</div>
+    </div>
+
+    <div class="detail-chip chip-series" id="chip-series">
+      <div class="chip-label">Série</div>
+      <div class="chip-value">Precisão 01</div>
+    </div>
+
+    <!-- Main content overlay -->
+    <div class="hero-content">
+
+      <!-- Eyebrow -->
+      <div class="hero-eyebrow" id="hero-eyebrow">
+        <div class="eyebrow-line"></div>
+        <span class="eyebrow-text">ARTOOLS — A Caneta FLOW</span>
+      </div>
+
+      <!-- Headline -->
+      <div class="hero-headline" aria-label="Where precision meets pure intention.">
+        <span class="hero-headline-line">
+          <span class="hero-headline-inner" id="hl-1">Onde precisão</span>
+          </span>
+          <span class="hero-headline-line">
+          <span class="hero-headline-inner outline" id="hl-2">encontra pura</span>
+          </span>
+          <span class="hero-headline-line">
+          <span class="hero-headline-inner" id="hl-3">intenção.</span>
+        </span>
+      </div>
+
+      <!-- Bottom row: subtitle + price + actions -->
+      <div class="hero-bottom-row">
+
+        <p class="hero-subtitle" id="hero-subtitle">
+          Projetada para criadores que se recusam a ceder.<br />
+          Fluida, precisa e construída para durar uma vida.
+        </p>
+
+        <div class="hero-actions-col" id="hero-actions-col">
+          <div class="hero-price">
+            <div class="hero-price-label">A partir de</div>
+            <div class="hero-price-value">$320</div>
+          </div>
+          <div class="hero-buttons">
+            <a href="#" class="btn-primary">
+              Descobrir Flow
+              <svg class="btn-arrow" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 6.5h11M7 2l5 4.5-5 4.5"/>
+              </svg>
+            </a>
+            <a href="#" class="btn-secondary">Ver detalhes</a>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /hero-content -->
+
+    <!-- Scroll indicator (right side) -->
+    <div class="scroll-indicator" id="scroll-indicator">
+      <span class="scroll-indicator-text">Role</span>
+      <div class="scroll-indicator-line"></div>
+    </div>
+
+    <!-- Video progress bar (bottom edge) -->
+    <div class="video-progress-wrap">
+      <div class="video-progress-fill" id="video-progress-fill"></div>
+    </div>
+
+    <!-- Buffer loading overlay -->
+    <div id="hero-loading" class="hero-loading">
+      <div class="hero-loading-inner">
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        </div>
+        <span class="loading-label">Carregando</span>
+      </div>
+    </div>
+
+  </div><!-- /hero-sticky -->
+</section><!-- /hero-scene -->
+
+
+<!-- ══ SEGUNDA DOBRA — FEATURES ═════════════════════════════════════════ -->
+<section class="features-section" id="features">
+
+  <!-- Background layers -->
+  <div class="feat-bg"></div>
+  <div class="feat-noise"></div>
+  <div class="feat-dot-grid" aria-hidden="true"></div>
+
+  <div class="features-container">
+
+    <!-- ── LADO ESQUERDO: accordion ─────────────────────────────────── -->
+    <div class="features-left" id="feat-left">
+
+      <div class="feat-eyebrow" id="feat-eyebrow">
+        <div class="feat-eyebrow-line"></div>
+        <span>Tecnologia FLOW</span>
+      </div>
+
+      <h2 class="feat-headline" id="feat-headline">
+        <span class="feat-hl-wrap"><span class="feat-hl-inner">Engenharia que</span></span>
+        <span class="feat-hl-wrap"><span class="feat-hl-inner feat-hl-outline">você sente</span></span>
+        <span class="feat-hl-wrap"><span class="feat-hl-inner">ao escrever.</span></span>
+      </h2>
+
+      <p class="feat-intro" id="feat-intro">
+        Cada componente da FLOW é o resultado de anos de pesquisa colaborativa entre
+        ateliês suíços, laboratórios de materiais aeroespaciais e artistas de elite.
+      </p>
+
+      <!-- Accordion -->
+      <div class="feat-accordion" id="feat-accordion">
+
+        <div class="acc-item" data-index="0">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Engenharia Suíça de Precisão</span>
+            <span class="acc-tag">Calibração ±0,001 mm</span>
+          </button>
+          <div class="acc-body">
+            <p>Desenvolvido em parceria com relojoeiros de Genebra, o mecanismo interno da FLOW é calibrado com tolerância de 0,001 mm — o mesmo padrão exigido em movimentos de relógio de alta complicação. O resultado é um fluxo de tinta absolutamente constante, sem variação de pressão entre o primeiro e o último traço.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="1">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Liga de Alumínio Aeroespacial 7075-T6</span>
+            <span class="acc-tag">40% mais leve que o aço</span>
+          </button>
+          <div class="acc-body">
+            <p>O corpo da FLOW é usinado a partir de um bloco sólido de alumínio 7075-T6 — a mesma liga utilizada na estrutura de aeronaves militares e foguetes da SpaceX. Com 40% do peso do aço e resistência equivalente ao titânio convencional, ela oferece equilíbrio perfeito sem sacrificar durabilidade.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="2">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Tinta Nanocerâmica de Fluxo Permanente</span>
+            <span class="acc-tag">Partículas de 200 nanômetros</span>
+          </button>
+          <div class="acc-body">
+            <p>Formulada com pigmentos nanocerâmicos de 200 nm de diâmetro, a tinta FLOW é resistente a UV, água e solventes. Permanece viva por mais de 200 anos sem desbotamento documentado — utilizada por arquivos nacionais e museus europeus para preservação de acervo histórico.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="3">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Ponta de Irídio Polido a Laser</span>
+            <span class="acc-tag">10× mais durável que tungstênio</span>
+          </button>
+          <div class="acc-body">
+            <p>A ponta é formada por um grão de irídio puro, polido a laser com rugosidade superficial inferior a Ra 0,01 μm. O irídio é um dos metais mais raros e resistentes do planeta — mantém a geometria exata do traço por décadas de uso intenso, sem perda perceptível de desempenho.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="4">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Revestimento Termoadaptativo DLC</span>
+            <span class="acc-tag">Dureza 9H · Grip sem suor</span>
+          </button>
+          <div class="acc-body">
+            <p>A superfície recebe tratamento Diamond-Like Carbon (DLC) aplicado por deposição a vácuo PVD — o mesmo processo usado em relógios Rolex Submariner e bisturis cirúrgicos. Dureza 9H na escala Mohs, termicamente neutra ao toque, elimina transpiração e garante grip preciso em qualquer ambiente.</p>
+          </div>
+        </div>
+
+        <div class="acc-item" data-index="5">
+          <button class="acc-trigger" aria-expanded="false">
+            <span class="acc-icon">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="10" y1="4" x2="10" y2="16" class="acc-line-v"/>
+                <line x1="4" y1="10" x2="16" y2="10"/>
+              </svg>
+            </span>
+            <span class="acc-title">Recarga Pressurizada em 8 Segundos</span>
+            <span class="acc-tag">3 meses de escrita contínua</span>
+          </button>
+          <div class="acc-body">
+            <p>O sistema de cartucho pressurizado com válvula de precisão permite troca completa em 8 segundos — sem derramar, sem tocar na tinta. Cada cartucho FLOW contém 2,4 ml de tinta nanocerâmica, suficientes para 90 dias de uso intenso. Compatível com o sistema universal FLOW Refill.</p>
+          </div>
+        </div>
+
+      </div><!-- /accordion -->
+    </div><!-- /feat-left -->
+
+    <!-- ── LADO DIREITO: imagem do produto ──────────────────────────── -->
+    <div class="features-right" id="feat-right">
+
+      <div class="feat-image-wrap" id="feat-image-wrap">
+        <!-- Ambient glow behind image -->
+        <div class="feat-glow"></div>
+
+        <img
+          src="flow-pen-product.png"
+          alt="Caneta FLOW — ARTOOLS Precision Series 01"
+          class="feat-image"
+          id="feat-image"
+        />
+
+        <!-- Floating specs badges -->
+        <div class="feat-badge feat-badge-1" id="fb-1">
+          <div class="fb-value">28,4g</div>
+          <div class="fb-label">Peso total</div>
+        </div>
+
+        <div class="feat-badge feat-badge-2" id="fb-2">
+          <div class="fb-value">7075-T6</div>
+          <div class="fb-label">Liga aeroespacial</div>
+        </div>
+
+        <div class="feat-badge feat-badge-3" id="fb-3">
+          <div class="fb-value">±0,001mm</div>
+          <div class="fb-label">Tolerância suíça</div>
+        </div>
+
+        <!-- Corner label -->
+        <div class="feat-corner-label">
+          <span>FLOW</span>
+          <span class="feat-corner-sub">Precision Series 01</span>
+        </div>
+      </div>
+
+    </div><!-- /feat-right -->
+  </div><!-- /features-container -->
+</section>
+
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   FEATURES SECTION — segunda dobra
+══════════════════════════════════════════════════════════════════ */
+
+.features-section {
+  position: relative;
+  background: var(--white);
+  padding: 10rem 5vw 10rem;
+  overflow: hidden;
+}
+
+/* Subtle animated gradient background */
+.feat-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, var(--white) 0%, var(--off-white) 50%, var(--white) 100%);
+  background-size: 300% 300%;
+  animation: feat-bg-shift 20s ease infinite;
+  pointer-events: none;
+}
+@keyframes feat-bg-shift {
+  0%,100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+.feat-noise {
+  position: absolute;
+  inset: 0;
+  opacity: .015;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Container grid ──────────────────────────────────────────────── */
+.features-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 52fr 48fr;
+  gap: 5vw;
+  align-items: center;
+}
+
+/* ── Left side ───────────────────────────────────────────────────── */
+.features-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.feat-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 2rem;
+  opacity: 0;
+  transform: translateY(14px);
+}
+.feat-eyebrow-line {
+  width: 26px;
+  height: 1px;
+  background: var(--stone-400);
+}
+.feat-eyebrow span {
+  font-size: .62rem;
+  font-weight: 600;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--stone-500);
+}
+
+/* Headline with masked reveal */
+.feat-headline {
+  margin-bottom: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.feat-hl-wrap {
+  display: block;
+  overflow: hidden;
+  line-height: 1.0;
+}
+.feat-hl-inner {
+  display: block;
+  font-size: clamp(2.4rem, 4.2vw, 4.4rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  color: var(--stone-900);
+  transform: translateY(110%);
+  opacity: 0;
+}
+.feat-hl-outline {
+  -webkit-text-stroke: 1.5px var(--stone-300);
+  color: transparent;
+}
+
+.feat-intro {
+  font-size: clamp(.85rem, 1.1vw, .95rem);
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--stone-400);
+  max-width: 480px;
+  margin-bottom: 3rem;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* ── Accordion ───────────────────────────────────────────────────── */
+.feat-accordion {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--stone-100);
+}
+
+.acc-item {
+  border-bottom: 1px solid var(--stone-100);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.acc-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  position: relative;
+  transition: padding .35s var(--ease-smooth);
+}
+
+.acc-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--stone-200);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .4s var(--ease-elastic);
+}
+.acc-icon svg {
+  width: 14px; height: 14px;
+  color: var(--stone-600);
+}
+.acc-line-v {
+  transition: transform .35s var(--ease-out), opacity .3s ease;
+}
+
+.acc-title {
+  flex: 1;
+  font-size: clamp(.82rem, 1.05vw, .92rem);
+  font-weight: 600;
+  color: var(--stone-800);
+  letter-spacing: -.01em;
+  transition: color .3s ease;
+}
+
+.acc-tag {
+  font-size: .6rem;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--stone-400);
+  padding: .3rem .75rem;
+  border: 1px solid var(--stone-200);
+  border-radius: 100px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity .3s ease, transform .3s var(--ease-out);
+}
+
+/* Hover state */
+.acc-trigger:hover .acc-icon {
+  border-color: var(--stone-400);
+  background: var(--stone-900);
+}
+.acc-trigger:hover .acc-icon svg { color: var(--white); }
+.acc-trigger:hover .acc-title { color: var(--stone-900); }
+
+/* Open state */
+.acc-item.is-open .acc-icon {
+  background: var(--stone-900);
+  border-color: var(--stone-900);
+  transform: rotate(45deg);
+}
+.acc-item.is-open .acc-icon svg { color: var(--white); }
+.acc-item.is-open .acc-line-v {
+  transform: rotate(90deg);
+  opacity: 0;
+}
+.acc-item.is-open .acc-title { color: var(--stone-900); }
+.acc-item.is-open .acc-tag { opacity: 1; transform: translateX(0); }
+
+/* Accordion body */
+.acc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .55s var(--ease-out), padding .4s var(--ease-out);
+}
+.acc-item.is-open .acc-body {
+  max-height: 300px;
+  padding-bottom: 1.5rem;
+}
+.acc-body p {
+  font-size: clamp(.8rem, 1vw, .88rem);
+  line-height: 1.75;
+  color: var(--stone-500);
+  padding-left: 2.75rem;
+  border-left: 2px solid var(--stone-100);
+  margin-left: .1rem;
+}
+
+/* ── Right side: image ───────────────────────────────────────────── */
+.features-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feat-image-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  opacity: 0;
+  transform: translateX(50px) scale(.96);
+}
+
+.feat-glow {
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(ellipse at 50% 55%, rgba(160,160,158,.18) 0%, transparent 70%);
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+.feat-image {
+  width: 100%;
+  display: block;
+  border-radius: 20px;
+  box-shadow:
+    0 40px 80px rgba(0,0,0,.1),
+    0 16px 32px rgba(0,0,0,.06);
+  will-change: transform;
+}
+
+/* Floating badges */
+.feat-badge {
+  position: absolute;
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 12px;
+  padding: .7rem 1rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,.1);
+  opacity: 0;
+}
+.fb-value {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--stone-900);
+  letter-spacing: -.02em;
+  margin-bottom: .15rem;
+}
+.fb-label {
+  font-size: .55rem;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--stone-400);
+}
+
+.feat-badge-1 { top: 8%; left: -4%; }
+.feat-badge-2 { top: 38%; right: -5%; }
+.feat-badge-3 { bottom: 14%; left: -2%; }
+
+/* Corner label */
+.feat-corner-label {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  opacity: 0;
+}
+.feat-corner-label span:first-child {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--stone-900);
+}
+.feat-corner-sub {
+  font-size: .58rem;
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--stone-400);
+  margin-top: .15rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .features-container {
+    grid-template-columns: 1fr;
+    gap: 4rem;
+  }
+  .features-right { order: -1; }
+  .feat-image-wrap { max-width: 420px; margin: 0 auto; }
+  .feat-badge-1, .feat-badge-2, .feat-badge-3 { display: none; }
+}
+@media (max-width: 480px) {
+  .features-section { padding: 6rem 1.5rem 6rem; }
+  .acc-tag { display: none; }
+}
+</style>
+
+<script>
+/* ── Features section animations ───────────────────────────────── */
+(function () {
+  'use strict';
+
+  /* ─── ENTRANCE ANIMATIONS (ScrollTrigger) ─── */
+  const featTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#features',
+      start: 'top 72%',
+      toggleActions: 'play none none none',
+    },
+    defaults: { ease: 'power3.out' },
+  });
+
+  // Eyebrow
+  featTl.to('#feat-eyebrow', { opacity: 1, y: 0, duration: .9 }, 0);
+
+  // Headline lines
+  featTl.to('.feat-hl-inner', {
+    y: '0%', opacity: 1, duration: 1.1, stagger: .1, ease: 'power4.out',
+  }, .15);
+
+  // Intro paragraph
+  featTl.to('#feat-intro', { opacity: 1, y: 0, duration: 1 }, .55);
+
+  // Accordion items stagger
+  featTl.to('.acc-item', {
+    opacity: 1, y: 0, duration: .75, stagger: .08, ease: 'power2.out',
+  }, .7);
+
+  // Image wrap
+  featTl.to('#feat-image-wrap', {
+    opacity: 1, x: 0, scale: 1, duration: 1.3, ease: 'expo.out',
+  }, .2);
+
+  // Badges
+  featTl.to(['#fb-1', '#fb-2', '#fb-3'], {
+    opacity: 1, duration: .8, stagger: .12, ease: 'power2.out',
+  }, 1.2);
+
+  // Corner label
+  featTl.to('.feat-corner-label', { opacity: 1, duration: .8 }, 1.4);
+
+  /* ─── IMAGE PARALLAX ─── */
+  gsap.to('#feat-image', {
+    scrollTrigger: {
+      trigger: '#features',
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: 1.2,
+    },
+    y: -60,
+    ease: 'none',
+  });
+
+  /* ─── BADGE FLOAT MICROANIMATION ─── */
+  gsap.to('#fb-1', {
+    y: -10, duration: 3.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 0,
+  });
+  gsap.to('#fb-2', {
+    y: 10, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: .8,
+  });
+  gsap.to('#fb-3', {
+    y: -7, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.5,
+  });
+
+  /* ─── EXIT ANIMATION (ao sair da viewport) ─── */
+  // fromTo com immediateRender:false:
+  //   • "from" define o estado em progress=0 (para o scrub saber para onde
+  //     reverter ao subir), mas NÃO é aplicado ao elemento na criação do tween.
+  //   • Sem isso, gsap.to() captura opacity:0 do CSS (antes da entrada rodar)
+  //     e ao rolar para cima "reverte" para 0 — fazendo o elemento sumir.
+  gsap.fromTo('#feat-left',
+    { y: 0, opacity: 1 },
+    {
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '#features',
+        start: 'bottom 40%',
+        end: 'bottom top',
+        scrub: 1,
+      },
+      y: -40,
+      opacity: 0,
+      ease: 'none',
+    }
+  );
+
+  gsap.fromTo('#feat-image-wrap',
+    { y: 0, opacity: 1 },
+    {
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '#features',
+        start: 'bottom 40%',
+        end: 'bottom top',
+        scrub: 1,
+      },
+      y: -30,
+      opacity: 0,
+      ease: 'none',
+    }
+  );
+
+  /* ─── ACCORDION LOGIC ─── */
+  document.querySelectorAll('.acc-trigger').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item     = btn.closest('.acc-item');
+      const isOpen   = item.classList.contains('is-open');
+      const allItems = document.querySelectorAll('.acc-item');
+
+      // Close all
+      allItems.forEach((el) => el.classList.remove('is-open'));
+
+      // Open clicked (if it was closed)
+      if (!isOpen) {
+        item.classList.add('is-open');
+
+        // Pulse the image badge nearest to this item
+        const idx = parseInt(item.dataset.index, 10);
+        const badges = ['#fb-1', '#fb-3', '#fb-2', '#fb-1', '#fb-3', '#fb-2'];
+        gsap.fromTo(badges[idx] || '#fb-1',
+          { scale: 1 },
+          { scale: 1.1, duration: .25, yoyo: true, repeat: 1, ease: 'power2.out' }
+        );
+      }
+    });
+  });
+
+  // Open first item on entrance
+  ScrollTrigger.create({
+    trigger: '#features',
+    start: 'top 60%',
+    once: true,
+    onEnter() {
+      document.querySelector('.acc-item[data-index="0"]').classList.add('is-open');
+    },
+  });
+
+})();
+</script>
+
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════════════
+     PERFORMANCE STACK
+     ─────────────────────────────────────────────────────────────────
+     Problem with direct video.currentTime = scrollProgress:
+       • Each seek is async → browser decodes in a worker thread
+       • Scroll fires faster than decoding → frames queue up → jank
+       • No control over when the decoded frame actually paints
+
+     Solution used here:
+       1. Canvas as display surface (not <video> element)
+       2. requestVideoFrameCallback (rVFC) — fires ONLY when a real
+          decoded frame is ready, perfectly timed with the compositor
+       3. Lerp in GSAP ticker — scroll updates only a targetTime,
+          the ticker smoothly interpolates currentTime toward it at 60fps
+          This decouples the "fast" scroll events from the "slow" decode
+       4. Fallback RAF loop for browsers without rVFC
+  ════════════════════════════════════════════════════════════════════ */
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ─── 1. LENIS SMOOTH SCROLL ─────────────────────────────────────── */
+  const lenis = new Lenis({
+    duration: 1.4,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+  });
+
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  /* ─── 2. CANVAS SETUP ────────────────────────────────────────────── */
+  const canvas    = document.getElementById('hero-canvas');
+  const video     = document.getElementById('hero-video');
+  const progFill  = document.getElementById('video-progress-fill');
+
+  // 2d context with alpha:false = faster compositing (no alpha blending)
+  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
+
+  // Physical pixel size — only resize when needed
+  let cW = 0, cH = 0;
+
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const w   = canvas.offsetWidth;
+    const h   = canvas.offsetHeight;
+    if (w === cW && h === cH) return;
+    canvas.width  = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    cW = w; cH = h;
+  }
+
+  // Run once immediately, and on resize (debounced)
+  resizeCanvas();
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizeCanvas, 150);
+  });
+
+  /* ─── 3. COVER-FIT DRAW ──────────────────────────────────────────── */
+  // Replicates CSS object-fit: cover on canvas
+  function drawCover() {
+    if (!video.videoWidth || !video.videoHeight) return;
+
+    const dW = canvas.offsetWidth;
+    const dH = canvas.offsetHeight;
+    const vAR = video.videoWidth  / video.videoHeight;
+    const dAR = dW / dH;
+
+    let sx, sy, sw, sh;
+    if (vAR > dAR) {
+      // Video is wider → crop sides
+      sh = video.videoHeight;
+      sw = sh * dAR;
+      sx = (video.videoWidth - sw) / 2;
+      sy = 0;
+    } else {
+      // Video is taller → crop top/bottom
+      sw = video.videoWidth;
+      sh = sw / dAR;
+      sx = 0;
+      sy = (video.videoHeight - sh) / 2;
+    }
+
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, dW, dH);
+  }
+
+  /* ─── 4. FRAME-CALLBACK LOOP ─────────────────────────────────────── */
+  // requestVideoFrameCallback fires exactly when a new decoded frame
+  // is available and about to be composited — zero wasted paints
+  const supportsRVFC = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+
+  if (supportsRVFC) {
+    const onFrame = () => {
+      drawCover();
+      video.requestVideoFrameCallback(onFrame);
+    };
+    video.requestVideoFrameCallback(onFrame);
+  } else {
+    // Fallback: plain RAF — still draws whenever a frame might be ready
+    const fallback = () => {
+      if (video.readyState >= 2) drawCover();
+      requestAnimationFrame(fallback);
+    };
+    requestAnimationFrame(fallback);
+  }
+
+  /* ─── 5. SEEK GATE ENGINE ───────────────────────────────────────────
+     Problem: sending currentTime writes faster than the browser decodes
+     builds a seek queue → frames arrive late → stutter in middle/end.
+
+     Solution: "seek gate"
+       • Only ONE seek in flight at a time
+       • While seeking, store only the LATEST target (discard intermediates)
+       • On 'seeked', immediately dispatch the pending target (if any)
+       • Use fastSeek() where available → snaps to nearest keyframe,
+         orders of magnitude faster than exact seeks
+  ─────────────────────────────────────────────────────────────────── */
+  let targetTime  = 0;
+  let isSeeking   = false;
+  let pendingTime = null; // only the most recent queued target
+
+  function doSeek(t) {
+    if (!video.duration) return;
+    const clamped = Math.max(0, Math.min(t, video.duration - 0.001));
+
+    if (isSeeking) {
+      // Drop any older queued seek — keep only the freshest
+      pendingTime = clamped;
+      return;
+    }
+
+    isSeeking = true;
+    // fastSeek() → nearest keyframe (much faster); falls back to currentTime
+    if (typeof video.fastSeek === 'function') {
+      video.fastSeek(clamped);
+    } else {
+      video.currentTime = clamped;
+    }
+  }
+
+  // When the browser finishes decoding, dispatch the pending seek (if any)
+  video.addEventListener('seeked', () => {
+    isSeeking = false;
+    if (pendingTime !== null) {
+      const t    = pendingTime;
+      pendingTime = null;
+      doSeek(t);
+    }
+  });
+
+  // GSAP ticker checks if we need to seek (> 2 frames of drift)
+  gsap.ticker.add(() => {
+    if (!video.duration) return;
+    if (Math.abs(targetTime - video.currentTime) > 0.033) {
+      doSeek(targetTime);
+    }
+  });
+
+  /* ─── 6. PRE-BUFFER TRICK ────────────────────────────────────────────
+     Seeking to the very end forces the browser to download and cache
+     the full file. After that, ALL seeks hit RAM — no disk/network lag.
+     A loading overlay hides this operation from the user.
+  ─────────────────────────────────────────────────────────────────── */
+  const loadingEl = document.getElementById('hero-loading');
+
+  function preBuffer() {
+    // Seek to near end → forces browser to download & cache the full file
+    video.currentTime = video.duration - 0.05;
+
+    video.addEventListener('seeked', () => {
+      // Reset to beginning
+      video.currentTime = 0;
+
+      video.addEventListener('seeked', () => {
+        // All frames are now in browser cache → seeks will be instant
+        if (loadingEl) {
+          gsap.to(loadingEl, {
+            opacity: 0, duration: 0.6, ease: 'power2.out',
+            onComplete: () => loadingEl.remove(),
+          });
+        }
+        initScrub();
+
+        // Trigger entry animation now that canvas is ready
+        if (typeof window.__heroReady === 'function') {
+          window.__heroReady();
+        }
+      }, { once: true });
+
+    }, { once: true });
+  }
+
+  /* ─── 7. SCROLLTRIGGER — VIDEO SCRUB ─────────────────────────────── */
+  function initScrub() {
+    ScrollTrigger.create({
+      trigger: '#hero-scene',
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate(self) {
+        const p = self.progress;
+
+        // Only update the target — seek gate handles the rest
+        if (video.duration) targetTime = p * video.duration;
+
+        // Progress bar
+        if (progFill) progFill.style.width = (p * 100) + '%';
+
+        // Fade scroll hint
+        gsap.set('#scroll-indicator', { opacity: Math.max(0, 1 - p * 8) });
+      },
+    });
+
+    // Parallax on separate slower track (doesn't affect video decode)
+    ScrollTrigger.create({
+      trigger: '#hero-scene',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1.6,
+      onUpdate(self) {
+        const p = self.progress;
+
+        gsap.set('.hero-content',  { y: p * -55 });
+        gsap.set('#chip-material', { y: p * -90 });
+        gsap.set('#chip-weight',   { y: p * -60 });
+        gsap.set('#chip-series',   { y: p * -75 });
+        gsap.set('#hero-canvas',   { scale: 1 + p * 0.035 });
+
+        const fs = 0.78;
+        const fo = p > fs ? Math.max(0, 1 - (p - fs) / (1 - fs)) : 1;
+        gsap.set('.hero-content', { opacity: fo });
+      },
+    });
+  }
+
+  // Kick off pre-buffer once duration is known
+  function onMetadata() {
+    preBuffer();
+  }
+
+  if (video.readyState >= 1) {
+    onMetadata();
+  } else {
+    video.addEventListener('loadedmetadata', onMetadata, { once: true });
+  }
+
+  /* ─── 8. ENTRY ANIMATIONS ────────────────────────────────────────── */
+  // Called after pre-buffer completes (canvas is already warm)
+  function playEntryAnimation() {
+    drawCover();
+
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+    tl.to('#nav', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 0);
+    tl.to('#hero-canvas', { opacity: 1, scale: 1, duration: 1.8, ease: 'expo.out' }, 0.1);
+    tl.to('#hero-eyebrow', { opacity: 1, y: 0, duration: 1 }, 0.5);
+    tl.to(['#hl-1', '#hl-2', '#hl-3'], {
+      y: '0%', opacity: 1, duration: 1.15, stagger: 0.11, ease: 'power4.out',
+    }, 0.65);
+    tl.to('#hero-subtitle',    { opacity: 1, y: 0, duration: 1 }, 1.05);
+    tl.to('#hero-actions-col', { opacity: 1, y: 0, duration: 1 }, 1.1);
+    tl.to('#chip-material', { opacity: 1, x: 0, duration: 1, ease: 'expo.out' }, 1.3);
+    tl.to('#chip-weight',   { opacity: 1, x: 0, duration: 1, ease: 'expo.out' }, 1.45);
+    tl.to('#chip-series',   { opacity: 1, x: 0, duration: 1, ease: 'expo.out' }, 1.35);
+    tl.to('#scroll-indicator', { opacity: 1, duration: 1 }, 1.6);
+  }
+
+  // Expose so preBuffer() can call it after the warm-up seek completes
+  window.__heroReady = playEntryAnimation;
+
+  /* ─── 8. NAV STATE ───────────────────────────────────────────────── */
+  ScrollTrigger.create({
+    trigger: 'body',
+    start: '60px top',
+    onEnter:     () => document.getElementById('nav').classList.add('scrolled'),
+    onLeaveBack: () => document.getElementById('nav').classList.remove('scrolled'),
+  });
+
+  /* ─── 9. MAGNETIC BUTTONS ────────────────────────────────────────── */
+  document.querySelectorAll('.btn-primary, .btn-secondary').forEach((btn) => {
+    btn.addEventListener('mousemove', (e) => {
+      const r  = btn.getBoundingClientRect();
+      const dx = (e.clientX - r.left - r.width  / 2) * 0.2;
+      const dy = (e.clientY - r.top  - r.height / 2) * 0.2;
+      gsap.to(btn, { x: dx, y: dy, duration: 0.4, ease: 'power2.out' });
+    });
+    btn.addEventListener('mouseleave', () => {
+      gsap.to(btn, { x: 0, y: 0, duration: 0.65, ease: 'elastic.out(1, 0.5)' });
+    });
+  });
+
+  /* ─── 10. CHIP HOVER ─────────────────────────────────────────────── */
+  document.querySelectorAll('.detail-chip').forEach((chip) => {
+    chip.addEventListener('mouseenter', () =>
+      gsap.to(chip, { scale: 1.05, duration: 0.35, ease: 'power2.out' }));
+    chip.addEventListener('mouseleave', () =>
+      gsap.to(chip, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' }));
+  });
+
+  /* ─── 11. AFTER-HERO REVEAL ──────────────────────────────────────── */
+  gsap.from('.after-hero-content > *', {
+    scrollTrigger: {
+      trigger: '.after-hero',
+      start: 'top 80%',
+      toggleActions: 'play none none none',
+    },
+    opacity: 0, y: 28, filter: 'blur(10px)',
+    duration: 1.1, stagger: 0.14, ease: 'power3.out',
+  });
+
+})();
+</script>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     TERCEIRA DOBRA — STATS + VEREDICTO + CTA
+══════════════════════════════════════════════════════════════════ -->
+
+<!-- ── PARTE A: Os Números ─────────────────────────────────────────── -->
+<section class="stats-section" id="stats">
+  <div class="stats-noise"></div>
+  <div class="stats-stripe" aria-hidden="true"></div>
+
+  <div class="stats-inner">
+
+    <div class="stats-header" id="stats-header">
+      <div class="stats-eyebrow">
+        <div class="s-line"></div>
+        <span>Em Números</span>
+      </div>
+      <h2 class="stats-title" id="stats-title">
+        <span class="s-wrap"><span class="s-inner">Décadas de pesquisa.</span></span>
+        <span class="s-wrap"><span class="s-inner s-outline">Um único instrumento.</span></span>
+      </h2>
+    </div>
+
+    <div class="stats-grid" id="stats-grid">
+
+      <div class="stat-card" data-count="12" data-suffix=" anos">
+        <div class="stat-num"><span class="stat-value">0</span><span class="stat-unit">anos</span></div>
+        <div class="stat-label">de pesquisa e desenvolvimento</div>
+        <div class="stat-desc">Tempo entre o primeiro protótipo e a versão final aprovada pelos artistas consultores</div>
+      </div>
+
+      <div class="stat-card" data-count="47" data-suffix="">
+        <div class="stat-num"><span class="stat-value">0</span><span class="stat-unit">peças</span></div>
+        <div class="stat-label">componentes internos</div>
+        <div class="stat-desc">Cada um usinado individualmente, inspecionado por óptica de precisão antes da montagem</div>
+      </div>
+
+      <div class="stat-card" data-count="3" data-suffix="">
+        <div class="stat-num"><span class="stat-value">0</span><span class="stat-unit">países</span></div>
+        <div class="stat-label">de fabricação colaborativa</div>
+        <div class="stat-desc">Suíça (mecanismo), Japão (ponta de irídio) e Alemanha (revestimento DLC)</div>
+      </div>
+
+      <div class="stat-card stat-card-alt">
+        <div class="stat-num">
+          <span class="stat-value-inf">∞</span>
+        </div>
+        <div class="stat-label">garantia de vida útil</div>
+        <div class="stat-desc">Qualquer defeito de material ou fabricação. Para sempre. Sem asterisco.</div>
+      </div>
+
+    </div><!-- /stats-grid -->
+
+  </div>
+</section>
+
+<!-- ── PARTE B: O Veredicto — dark section ─────────────────────────── -->
+<div class="section-bridge" aria-hidden="true"></div>
+
+<section class="verdict-section" id="verdict">
+  <div class="vd-noise"></div>
+  <canvas id="star-canvas" aria-hidden="true"></canvas>
+
+  <!-- Depoimento -->
+  <div class="vd-quote-wrap" id="vd-quote-wrap">
+    <div class="vd-quote-mark">"</div>
+    <blockquote class="vd-quote" id="vd-quote">
+      A FLOW não é uma caneta. É uma extensão do pensamento —
+      o único instrumento que nunca ficou entre mim e a ideia.
+    </blockquote>
+    <div class="vd-attribution" id="vd-attr">
+      <div class="vd-attr-line"></div>
+      <div>
+        <div class="vd-attr-name">Marco Aurelius</div>
+        <div class="vd-attr-role">Diretor Criativo, Studio Forma — Milão</div>
+      </div>
+    </div>
+    <div class="vd-stars" id="vd-stars">
+      <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+    </div>
+  </div>
+
+  <!-- Marquee imprensa -->
+  <div class="vd-marquee-wrap" id="vd-marquee">
+    <div class="vd-marquee-track">
+      <div class="vd-marquee-content">
+        <span>Wallpaper*</span><em>Instrumento do Ano</em>
+        <span>Monocle</span><em>Melhor de Design</em>
+        <span>Dezeen</span><em>Obra-Prima Funcional</em>
+        <span>Gear Patrol</span><em>5 estrelas</em>
+        <span>Kinfolk</span><em>Objeto para a vida toda</em>
+        <span>It's Nice That</span><em>Distinção Editorial</em>
+        <span>Wallpaper*</span><em>Instrumento do Ano</em>
+        <span>Monocle</span><em>Melhor de Design</em>
+        <span>Dezeen</span><em>Obra-Prima Funcional</em>
+        <span>Gear Patrol</span><em>5 estrelas</em>
+        <span>Kinfolk</span><em>Objeto para a vida toda</em>
+        <span>It's Nice That</span><em>Distinção Editorial</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- Divisor -->
+  <div class="vd-divider" id="vd-divider"></div>
+
+  <!-- Pricing -->
+  <div class="vd-pricing" id="vd-pricing">
+
+    <div class="vd-pricing-label">Escolha a sua</div>
+
+    <div class="vd-cards">
+
+      <div class="vd-card" id="vdc-1">
+        <div class="vdc-badge">Mais popular</div>
+        <div class="vdc-name">FLOW Standard</div>
+        <div class="vdc-desc">Alumínio 7075-T6 · Revestimento DLC · Ponta de irídio</div>
+        <div class="vdc-price">
+          <span class="vdc-from">a partir de</span>
+          <span class="vdc-amount">R$&nbsp;1.890</span>
+        </div>
+        <ul class="vdc-features">
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Mecanismo suíço calibrado</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>1 cartucho nanocerâmico</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Estojo de couro italiano</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Garantia vitalícia</li>
+        </ul>
+        <a href="#" class="vdc-btn vdc-btn-primary">
+          Comprar agora
+          <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5h11M7 2l5 4.5-5 4.5"/></svg>
+        </a>
+      </div>
+
+      <div class="vd-card vd-card-premium" id="vdc-2">
+        <div class="vdc-badge vdc-badge-gold">Edição limitada</div>
+        <div class="vdc-name">FLOW Edition</div>
+        <div class="vdc-desc">Titânio grau 5 · PVD ouro 18k · Gravação a laser inclusa</div>
+        <div class="vdc-price">
+          <span class="vdc-from">a partir de</span>
+          <span class="vdc-amount">R$&nbsp;3.490</span>
+        </div>
+        <ul class="vdc-features">
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Tudo do Standard, mais:</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Gravação personalizada a laser</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>Certificado numerado de autenticidade</li>
+          <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,8 6,12 14,4"/></svg>3 cartuchos · Box premium</li>
+        </ul>
+        <a href="#" class="vdc-btn vdc-btn-gold">
+          Encomendar
+          <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6.5h11M7 2l5 4.5-5 4.5"/></svg>
+        </a>
+      </div>
+
+    </div><!-- /vd-cards -->
+
+    <p class="vd-footnote">Entrega em até 5 dias úteis · Devolução sem custo em 30 dias · Parcelamento em 12×</p>
+
+  </div><!-- /vd-pricing -->
+
+</section>
+
+
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   STATS SECTION
+══════════════════════════════════════════════════════════════════ */
+.stats-section {
+  position: relative;
+  background: var(--canvas);
+  padding: 9rem 5vw;
+  overflow: hidden;
+}
+.stats-noise {
+  position: absolute; inset: 0; opacity: .012; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.stats-inner {
+  position: relative; z-index: 2;
+  max-width: 1400px; margin: 0 auto;
+}
+
+/* Header */
+.stats-header {
+  text-align: center;
+  margin-bottom: 5rem;
+}
+.stats-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.75rem;
+  opacity: 0; transform: translateY(12px);
+}
+.s-line { width: 26px; height: 1px; background: var(--stone-400); }
+.stats-eyebrow span {
+  font-size: .62rem; font-weight: 600; letter-spacing: .28em;
+  text-transform: uppercase; color: var(--stone-500);
+}
+.stats-title {
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+}
+.s-wrap { display: block; overflow: hidden; line-height: 1.05; }
+.s-inner {
+  display: block;
+  font-size: clamp(2.6rem, 5vw, 5rem);
+  font-weight: 700; letter-spacing: -.04em;
+  color: var(--stone-900);
+  transform: translateY(110%); opacity: 0;
+}
+.s-outline {
+  -webkit-text-stroke: 1.5px var(--stone-400);
+  color: transparent;
+}
+
+/* Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5px;
+  background: var(--stone-200);
+  border: 1.5px solid var(--stone-200);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.stat-card {
+  background: var(--white);
+  padding: 2.5rem 2rem;
+  display: flex; flex-direction: column; gap: .75rem;
+  opacity: 0; transform: translateY(24px);
+  transition: background .3s ease;
+}
+.stat-card:hover { background: var(--off-white); }
+.stat-card-alt { background: var(--stone-900); }
+.stat-card-alt:hover { background: var(--stone-800); }
+
+.stat-num {
+  display: flex; align-items: baseline; gap: .4rem;
+  margin-bottom: .25rem;
+}
+.stat-value {
+  font-size: clamp(3rem, 4.5vw, 5rem);
+  font-weight: 800; letter-spacing: -.05em;
+  color: var(--stone-900);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.stat-unit {
+  font-size: .7rem; font-weight: 500; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--stone-400);
+}
+.stat-value-inf {
+  font-size: clamp(3.5rem, 5vw, 5.5rem);
+  font-weight: 300; color: var(--white); line-height: 1;
+}
+.stat-card-alt .stat-unit { color: rgba(255,255,255,.35); }
+
+.stat-label {
+  font-size: .72rem; font-weight: 600; letter-spacing: -.01em;
+  color: var(--stone-700); text-transform: lowercase;
+}
+.stat-card-alt .stat-label { color: rgba(255,255,255,.7); }
+
+.stat-desc {
+  font-size: .75rem; line-height: 1.65; color: var(--stone-400);
+  font-weight: 400;
+}
+.stat-card-alt .stat-desc { color: rgba(255,255,255,.35); }
+
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 500px) {
+  .stats-grid { grid-template-columns: 1fr; border-radius: 16px; }
+  .stats-section { padding: 6rem 1.25rem; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   VERDICT SECTION — dark
+══════════════════════════════════════════════════════════════════ */
+.verdict-section {
+  position: relative;
+  background: var(--stone-900);
+  overflow: hidden;
+  padding: 9rem 5vw 0;
+}
+.vd-noise {
+  position: absolute; inset: 0; opacity: .04; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Animated subtle glow */
+.verdict-section::before {
+  content: '';
+  position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+  width: 800px; height: 800px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(190,190,187,.06) 0%, transparent 70%);
+  pointer-events: none; animation: vd-glow 14s ease-in-out infinite;
+}
+@keyframes vd-glow {
+  0%,100% { transform: translateX(-50%) scale(1); opacity: .6; }
+  50%      { transform: translateX(-50%) scale(1.3); opacity: 1; }
+}
+
+/* Quote */
+.vd-quote-wrap {
+  position: relative; z-index: 2;
+  max-width: 900px; margin: 0 auto 5rem;
+  text-align: center;
+}
+.vd-quote-mark {
+  font-size: clamp(8rem, 15vw, 14rem);
+  font-weight: 700; line-height: .7;
+  color: rgba(255,255,255,.06);
+  font-family: Georgia, serif;
+  margin-bottom: -2rem;
+  opacity: 0; transform: scale(.8);
+}
+.vd-quote {
+  font-size: clamp(1.3rem, 2.6vw, 2.2rem);
+  font-weight: 300; line-height: 1.55;
+  color: rgba(255,255,255,.9);
+  letter-spacing: -.02em;
+  font-style: italic;
+  margin-bottom: 2.5rem;
+}
+.vd-attribution {
+  display: flex; align-items: center; justify-content: center;
+  gap: 1.25rem; margin-bottom: 1.5rem;
+  opacity: 0; transform: translateY(12px);
+}
+.vd-attr-line { width: 32px; height: 1px; background: rgba(255,255,255,.2); }
+.vd-attr-name {
+  font-size: .8rem; font-weight: 600; letter-spacing: .06em;
+  color: rgba(255,255,255,.75);
+}
+.vd-attr-role {
+  font-size: .65rem; font-weight: 400; letter-spacing: .08em;
+  color: rgba(255,255,255,.35); margin-top: .2rem;
+}
+.vd-stars {
+  display: flex; justify-content: center; gap: .3rem;
+  color: #D4AF37; font-size: 1rem;
+  opacity: 0;
+}
+.vd-stars span { display: inline-block; opacity: 0; transform: scale(0); }
+
+/* Marquee */
+.vd-marquee-wrap {
+  position: relative; z-index: 2;
+  width: 100%; overflow: hidden;
+  padding: 2rem 0;
+  border-top: 1px solid rgba(255,255,255,.06);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  margin-bottom: 6rem;
+  opacity: 0;
+}
+/* Fade edges */
+.vd-marquee-wrap::before,
+.vd-marquee-wrap::after {
+  content: ''; position: absolute; top: 0; width: 120px; height: 100%;
+  z-index: 3; pointer-events: none;
+}
+.vd-marquee-wrap::before { left: 0; background: linear-gradient(to right, var(--stone-900), transparent); }
+.vd-marquee-wrap::after  { right: 0; background: linear-gradient(to left, var(--stone-900), transparent); }
+
+.vd-marquee-track { display: flex; }
+.vd-marquee-content {
+  display: flex; align-items: center; gap: 2.5rem;
+  white-space: nowrap; flex-shrink: 0; min-width: 100%;
+  animation: vd-marquee 28s linear infinite;
+}
+@keyframes vd-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+.vd-marquee-content span {
+  font-size: .78rem; font-weight: 700; letter-spacing: .18em;
+  text-transform: uppercase; color: rgba(255,255,255,.5);
+}
+.vd-marquee-content em {
+  font-size: .65rem; font-weight: 400; font-style: normal;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255,255,255,.2);
+  padding: .2rem .7rem;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 100px;
+}
+
+/* Divider */
+.vd-divider {
+  width: 60px; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,.2), transparent);
+  margin: 0 auto 5rem;
+  opacity: 0;
+}
+
+/* Pricing */
+.vd-pricing {
+  position: relative; z-index: 2;
+  max-width: 1200px; margin: 0 auto;
+  padding-bottom: 9rem;
+}
+.vd-pricing-label {
+  text-align: center;
+  font-size: .62rem; font-weight: 600; letter-spacing: .28em;
+  text-transform: uppercase; color: rgba(255,255,255,.3);
+  margin-bottom: 3rem;
+  opacity: 0;
+}
+
+.vd-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.vd-card {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 20px;
+  padding: 2.5rem;
+  display: flex; flex-direction: column; gap: 1.25rem;
+  opacity: 0; transform: translateY(30px);
+  transition: border-color .35s ease, background .35s ease;
+  position: relative; overflow: hidden;
+}
+.vd-card::before {
+  content: ''; position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(600px at var(--mx,50%) var(--my,50%), rgba(255,255,255,.04), transparent 70%);
+  transition: opacity .5s;
+}
+.vd-card:hover::before { opacity: 1; }
+.vd-card:hover {
+  border-color: rgba(255,255,255,.16);
+  background: rgba(255,255,255,.06);
+}
+
+.vd-card-premium {
+  background: linear-gradient(135deg, rgba(212,175,55,.06) 0%, rgba(255,255,255,.04) 100%);
+  border-color: rgba(212,175,55,.2);
+}
+.vd-card-premium:hover { border-color: rgba(212,175,55,.4); }
+
+.vdc-badge {
+  display: inline-flex; align-self: flex-start;
+  font-size: .58rem; font-weight: 600; letter-spacing: .18em;
+  text-transform: uppercase; color: rgba(255,255,255,.6);
+  padding: .3rem .8rem;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 100px;
+}
+.vdc-badge-gold {
+  color: #D4AF37; border-color: rgba(212,175,55,.3);
+}
+
+.vdc-name {
+  font-size: 1.3rem; font-weight: 700; letter-spacing: -.02em;
+  color: var(--white);
+}
+.vdc-desc {
+  font-size: .75rem; font-weight: 400; line-height: 1.6;
+  color: rgba(255,255,255,.35);
+}
+
+.vdc-price { display: flex; flex-direction: column; gap: .2rem; }
+.vdc-from {
+  font-size: .58rem; font-weight: 500; letter-spacing: .16em;
+  text-transform: uppercase; color: rgba(255,255,255,.3);
+}
+.vdc-amount {
+  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+  font-weight: 300; letter-spacing: -.03em; color: var(--white);
+}
+.vd-card-premium .vdc-amount { color: #D4AF37; }
+
+.vdc-features {
+  list-style: none;
+  display: flex; flex-direction: column; gap: .75rem;
+  flex: 1;
+}
+.vdc-features li {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: .78rem; font-weight: 400;
+  color: rgba(255,255,255,.55);
+}
+.vdc-features li svg {
+  width: 14px; height: 14px; flex-shrink: 0;
+  color: rgba(255,255,255,.35);
+}
+.vd-card-premium .vdc-features li svg { color: #D4AF37; }
+.vd-card-premium .vdc-features li { color: rgba(255,255,255,.7); }
+
+/* Card buttons */
+.vdc-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: .6rem; width: 100%; margin-top: auto;
+  font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; text-decoration: none;
+  padding: .9rem 1.5rem; border-radius: 100px;
+  transition: all .35s var(--ease-smooth); cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.vdc-btn svg { width: 13px; height: 13px; transition: transform .3s var(--ease-out); }
+.vdc-btn:hover svg { transform: translateX(3px); }
+
+.vdc-btn-primary {
+  background: var(--white); color: var(--stone-900); border: 1px solid var(--white);
+}
+.vdc-btn-primary::before {
+  content: ''; position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,.06), transparent);
+  transform: skewX(-15deg); transition: left .6s var(--ease-out);
+}
+.vdc-btn-primary:hover::before { left: 160%; }
+.vdc-btn-primary:hover {
+  background: var(--off-white);
+  box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  transform: translateY(-2px);
+}
+
+.vdc-btn-gold {
+  background: transparent;
+  color: #D4AF37;
+  border: 1px solid rgba(212,175,55,.35);
+}
+.vdc-btn-gold:hover {
+  background: rgba(212,175,55,.1);
+  border-color: rgba(212,175,55,.7);
+  box-shadow: 0 0 30px rgba(212,175,55,.12);
+  transform: translateY(-2px);
+}
+
+/* Footnote */
+.vd-footnote {
+  text-align: center;
+  font-size: .65rem; font-weight: 400; letter-spacing: .08em;
+  color: rgba(255,255,255,.2);
+  opacity: 0;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .vd-cards { grid-template-columns: 1fr; }
+  .verdict-section { padding: 6rem 1.5rem 0; }
+  .vd-pricing { padding-bottom: 6rem; }
+}
+</style>
+
+
+<script>
+/* ── Terceira dobra — animações ─────────────────────────────────── */
+(function () {
+  'use strict';
+
+  /* ── STATS SECTION ─────────────────────────────────────────── */
+
+  // Eyebrow + headline
+  const statsTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#stats',
+      start: 'top 72%',
+      toggleActions: 'play none none none',
+    },
+    defaults: { ease: 'power3.out' },
+  });
+
+  statsTl.to('.stats-eyebrow', { opacity: 1, y: 0, duration: .9 }, 0);
+  statsTl.to('.s-inner', { y: '0%', opacity: 1, duration: 1.1, stagger: .1, ease: 'power4.out' }, .15);
+  statsTl.to('.stat-card', { opacity: 1, y: 0, duration: .85, stagger: .1, ease: 'power2.out' }, .55);
+
+  // Animated number counters
+  function animateCounter(el, target) {
+    const obj = { val: 0 };
+    gsap.to(obj, {
+      val: target, duration: 2.2, ease: 'power2.out',
+      onUpdate() { el.textContent = Math.round(obj.val); },
+    });
+  }
+
+  ScrollTrigger.create({
+    trigger: '#stats-grid',
+    start: 'top 75%',
+    once: true,
+    onEnter() {
+      document.querySelectorAll('.stat-card[data-count]').forEach((card) => {
+        const target = parseInt(card.dataset.count, 10);
+        const valEl  = card.querySelector('.stat-value');
+        if (valEl) animateCounter(valEl, target);
+      });
+    },
+  });
+
+  /* ── VERDICT SECTION ───────────────────────────────────────── */
+
+  // Quote mark
+  gsap.to('.vd-quote-mark', {
+    scrollTrigger: { trigger: '#verdict', start: 'top 75%', toggleActions: 'play none none none' },
+    opacity: 1, scale: 1, duration: 1.2, ease: 'expo.out',
+  });
+
+  // Quote text — split by words
+  const quoteEl = document.getElementById('vd-quote');
+  if (typeof SplitType !== 'undefined' && quoteEl) {
+    const split = new SplitType(quoteEl, { types: 'words' });
+    gsap.set(split.words, { opacity: 0, y: 18, filter: 'blur(6px)' });
+    gsap.to(split.words, {
+      scrollTrigger: { trigger: '#verdict', start: 'top 68%', toggleActions: 'play none none none' },
+      opacity: 1, y: 0, filter: 'blur(0px)',
+      duration: .8, stagger: .035, ease: 'power3.out', delay: .3,
+    });
+  }
+
+  // Attribution + stars
+  gsap.to('#vd-attr', {
+    scrollTrigger: { trigger: '#verdict', start: 'top 65%', toggleActions: 'play none none none' },
+    opacity: 1, y: 0, duration: .9, ease: 'power2.out', delay: .9,
+  });
+
+  // Stars stagger
+  gsap.to('#vd-stars', {
+    scrollTrigger: { trigger: '#verdict', start: 'top 65%', toggleActions: 'play none none none' },
+    opacity: 1, duration: .1, delay: 1.2,
+    onComplete() {
+      gsap.to('#vd-stars span', {
+        opacity: 1, scale: 1,
+        duration: .4, stagger: .08, ease: 'back.out(2)',
+      });
+    },
+  });
+
+  // Marquee
+  gsap.to('#vd-marquee', {
+    scrollTrigger: { trigger: '#vd-marquee', start: 'top 85%', toggleActions: 'play none none none' },
+    opacity: 1, duration: 1, ease: 'power2.out',
+  });
+
+  // Divider
+  gsap.from('.vd-divider', {
+    scrollTrigger: { trigger: '.vd-divider', start: 'top 85%', toggleActions: 'play none none none' },
+    scaleX: 0, duration: 1.2, ease: 'power3.out',
+    onStart() { gsap.set('.vd-divider', { opacity: 1 }); },
+  });
+
+  // Pricing label
+  gsap.to('.vd-pricing-label', {
+    scrollTrigger: { trigger: '#vd-pricing', start: 'top 82%', toggleActions: 'play none none none' },
+    opacity: 1, duration: .8, ease: 'power2.out',
+  });
+
+  // Price cards
+  gsap.to(['#vdc-1', '#vdc-2'], {
+    scrollTrigger: { trigger: '#vd-pricing', start: 'top 78%', toggleActions: 'play none none none' },
+    opacity: 1, y: 0, duration: 1, stagger: .15, ease: 'power3.out', delay: .2,
+  });
+
+  // Footnote
+  gsap.to('.vd-footnote', {
+    scrollTrigger: { trigger: '.vd-footnote', start: 'top 92%', toggleActions: 'play none none none' },
+    opacity: 1, duration: .8, ease: 'power2.out',
+  });
+
+  /* ── FLASHLIGHT ON CARDS ───────────────────────────────────── */
+  document.querySelectorAll('.vd-card').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ── MAGNETIC CARD BUTTONS ─────────────────────────────────── */
+  document.querySelectorAll('.vdc-btn').forEach((btn) => {
+    btn.addEventListener('mousemove', (e) => {
+      const r  = btn.getBoundingClientRect();
+      const dx = (e.clientX - r.left - r.width / 2) * 0.18;
+      const dy = (e.clientY - r.top - r.height / 2) * 0.18;
+      gsap.to(btn, { x: dx, y: dy, duration: .4, ease: 'power2.out' });
+    });
+    btn.addEventListener('mouseleave', () => {
+      gsap.to(btn, { x: 0, y: 0, duration: .65, ease: 'elastic.out(1,0.5)' });
+    });
+  });
+
+  /* ── STAT CARDS HOVER PARALLAX ─────────────────────────────── */
+  document.querySelectorAll('.stat-card').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const r  = card.getBoundingClientRect();
+      const dx = ((e.clientX - r.left) / r.width  - .5) * 10;
+      const dy = ((e.clientY - r.top)  / r.height - .5) * 8;
+      gsap.to(card, { rotationX: -dy, rotationY: dx, duration: .5,
+        ease: 'power2.out', transformPerspective: 800 });
+    });
+    card.addEventListener('mouseleave', () => {
+      gsap.to(card, { rotationX: 0, rotationY: 0, duration: .7, ease: 'elastic.out(1,.5)' });
+    });
+  });
+
+  /* ── MARQUEE PAUSE ON HOVER ────────────────────────────────── */
+  const marqContent = document.querySelector('.vd-marquee-content');
+  if (marqContent) {
+    marqContent.addEventListener('mouseenter', () => {
+      marqContent.style.animationPlayState = 'paused';
+    });
+    marqContent.addEventListener('mouseleave', () => {
+      marqContent.style.animationPlayState = 'running';
+    });
+  }
+
+  /* ── DUPLICATE MARQUEE FOR SEAMLESS LOOP ───────────────────── */
+  const track = document.querySelector('.vd-marquee-track');
+  if (track && marqContent) {
+    const clone = marqContent.cloneNode(true);
+    track.appendChild(clone);
+  }
+
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     QUARTA DOBRA — MANIFESTO COM VÍDEO + GLOW CARD
+══════════════════════════════════════════════════════════════════ -->
+<section class="manifesto-section" id="manifesto">
+
+  <!-- Vídeo de fundo em autoplay (loop) -->
+  <div class="mf-video-wrap">
+    <video
+      class="mf-video"
+      id="mf-video"
+      src="../Flow_202604160715.mp4"
+      autoplay muted loop playsinline
+      preload="auto"
+    ></video>
+  </div>
+
+  <!-- Overlays e vinheta -->
+  <div class="mf-overlay-top"></div>
+  <div class="mf-overlay-bottom"></div>
+  <div class="mf-overlay-center"></div>
+
+  <!-- Orbs de luz ambiente -->
+  <div class="mf-orb mf-orb-1"></div>
+  <div class="mf-orb mf-orb-2"></div>
+  <div class="mf-orb mf-orb-3"></div>
+
+  <!-- Conteúdo central -->
+  <div class="mf-inner" id="mf-inner">
+
+    <!-- Eyebrow acima do card -->
+    <div class="mf-eyebrow" id="mf-eyebrow">
+      <div class="mf-eyebrow-dot"></div>
+      <span>Manifesto FLOW</span>
+      <div class="mf-eyebrow-dot"></div>
+    </div>
+
+    <!-- ─── CARD COM GLOW GIRANDO ─────────────────────────────────── -->
+    <div class="mf-card-wrap" id="mf-card-wrap">
+      <!-- Spinning conic gradient beam (the glow border) -->
+      <div class="mf-beam" aria-hidden="true"></div>
+
+      <!-- Glow estático por baixo (ambient) -->
+      <div class="mf-card-glow" aria-hidden="true"></div>
+
+      <!-- Interior do card (glass) -->
+      <div
+        class="mf-card"
+        id="mf-card"
+        onmousemove="
+          const r=this.getBoundingClientRect();
+          this.style.setProperty('--mx',(event.clientX-r.left)+'px');
+          this.style.setProperty('--my',(event.clientY-r.top)+'px');
+        "
+      >
+        <!-- Flashlight interior -->
+        <div class="mf-flashlight" aria-hidden="true"></div>
+
+        <!-- Top decorative line -->
+        <div class="mf-card-top-line" aria-hidden="true"></div>
+
+        <!-- Badge de série -->
+        <div class="mf-series-badge" id="mf-badge">
+          <span class="mf-badge-dot"></span>
+          <span>ARTOOLS · FLOW · 2025</span>
+        </div>
+
+        <!-- Headline do manifesto -->
+        <div class="mf-headline-wrap">
+          <h2 class="mf-headline" id="mf-headline">
+            <span class="mf-hl-row"><span class="mf-hl-mask"><span class="mf-hl-inner">Para os que nunca</span></span></span>
+            <span class="mf-hl-row"><span class="mf-hl-mask mf-hl-outline-row"><span class="mf-hl-inner mf-hl-out">param de criar.</span></span></span>
+          </h2>
+        </div>
+
+        <!-- Corpo do manifesto -->
+        <p class="mf-body" id="mf-body">
+          Cada linha que você traça carrega uma ideia que o mundo ainda não viu.
+          A FLOW existe para garantir que nada — nenhum instrumento, nenhuma fricção,
+          nenhum limite técnico — fique entre você e o que precisa ser feito.
+        </p>
+
+        <!-- Divisor com pontos -->
+        <div class="mf-divider-dots" id="mf-div-dots">
+          <span></span><span></span><span></span>
+        </div>
+
+        <!-- Stats inline -->
+        <div class="mf-inline-stats" id="mf-stats">
+          <div class="mf-stat">
+            <span class="mf-stat-n">12</span>
+            <span class="mf-stat-l">anos de P&D</span>
+          </div>
+          <div class="mf-stat-sep"></div>
+          <div class="mf-stat">
+            <span class="mf-stat-n">47</span>
+            <span class="mf-stat-l">componentes</span>
+          </div>
+          <div class="mf-stat-sep"></div>
+          <div class="mf-stat">
+            <span class="mf-stat-n">∞</span>
+            <span class="mf-stat-l">garantia</span>
+          </div>
+        </div>
+
+        <!-- CTA com shimmer border giratório -->
+        <div class="mf-cta-wrap" id="mf-cta">
+          <a href="#" class="mf-cta-btn">
+            <!-- Mini beam no botão também -->
+            <span class="mf-btn-beam" aria-hidden="true"></span>
+            <span class="mf-btn-inner">
+              Começar agora
+              <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 6.5h11M7 2l5 4.5-5 4.5"/>
+              </svg>
+            </span>
+          </a>
+          <span class="mf-cta-sub">Frete grátis · Entrega em 5 dias</span>
+        </div>
+
+        <!-- Corner decoration -->
+        <div class="mf-corner mf-corner-tl" aria-hidden="true"></div>
+        <div class="mf-corner mf-corner-tr" aria-hidden="true"></div>
+        <div class="mf-corner mf-corner-bl" aria-hidden="true"></div>
+        <div class="mf-corner mf-corner-br" aria-hidden="true"></div>
+
+      </div><!-- /mf-card -->
+    </div><!-- /mf-card-wrap -->
+
+    <!-- Rodapé da seção -->
+    <p class="mf-footer-text" id="mf-footer">
+      Um instrumento. Uma decisão. Para sempre.
+    </p>
+
+  </div><!-- /mf-inner -->
+</section>
+
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   QUARTA DOBRA — MANIFESTO
+══════════════════════════════════════════════════════════════════ */
+
+/* Section */
+.manifesto-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
+}
+
+/* ── Background video ───────────────────────────────────────────── */
+.mf-video-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.mf-video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: .45;
+  filter: saturate(.7) brightness(.6);
+}
+
+/* ── Overlays ───────────────────────────────────────────────────── */
+.mf-overlay-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 30%; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,.9) 0%, transparent 100%);
+}
+.mf-overlay-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 30%; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgba(0,0,0,.9) 0%, transparent 100%);
+}
+.mf-overlay-center {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.6) 100%);
+}
+
+/* ── Ambient orbs ───────────────────────────────────────────────── */
+.mf-orb {
+  position: absolute; z-index: 2; border-radius: 50%;
+  pointer-events: none; filter: blur(80px);
+}
+.mf-orb-1 {
+  width: 600px; height: 600px;
+  top: -10%; left: -10%;
+  background: radial-gradient(circle, rgba(160,160,158,.12) 0%, transparent 70%);
+  animation: mf-float-a 16s ease-in-out infinite;
+}
+.mf-orb-2 {
+  width: 500px; height: 500px;
+  bottom: -5%; right: -5%;
+  background: radial-gradient(circle, rgba(190,190,187,.1) 0%, transparent 70%);
+  animation: mf-float-b 20s ease-in-out infinite;
+}
+.mf-orb-3 {
+  width: 300px; height: 300px;
+  top: 40%; right: 15%;
+  background: radial-gradient(circle, rgba(212,175,55,.06) 0%, transparent 70%);
+  animation: mf-float-c 12s ease-in-out infinite;
+}
+@keyframes mf-float-a {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50%      { transform: translate(40px,-50px) scale(1.1); }
+}
+@keyframes mf-float-b {
+  0%,100% { transform: translate(0,0) scale(1); }
+  40%      { transform: translate(-35px,30px) scale(1.08); }
+}
+@keyframes mf-float-c {
+  0%,100% { transform: translate(0,0); }
+  50%      { transform: translate(-20px,25px); }
+}
+
+/* ── Inner layout ───────────────────────────────────────────────── */
+.mf-inner {
+  position: relative; z-index: 10;
+  width: 100%; max-width: 820px;
+  margin: 0 auto;
+  padding: 8rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+/* ── Eyebrow ────────────────────────────────────────────────────── */
+.mf-eyebrow {
+  display: flex; align-items: center; gap: .75rem;
+  opacity: 0; transform: translateY(12px);
+}
+.mf-eyebrow-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255,255,255,.25);
+}
+.mf-eyebrow span {
+  font-size: .6rem; font-weight: 600;
+  letter-spacing: .28em; text-transform: uppercase;
+  color: rgba(255,255,255,.35);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GLOW CARD — o efeito principal
+══════════════════════════════════════════════════════════════════ */
+.mf-card-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 26px;
+  /* 1.5px de padding = espessura da borda giratória */
+  padding: 1.5px;
+  opacity: 0;
+  transform: scale(.93) translateY(30px);
+  /* isolate para o overflow do beam não vazar */
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* ── Spinning conic beam (a borda giratória) ────────────────────── */
+.mf-beam {
+  position: absolute;
+  /* Centralizado e maior que o container para cobrir todas as bordas */
+  top: 50%; left: 50%;
+  width: 220%; height: 220%;
+  transform: translate(-50%, -50%) rotate(0deg);
+  border-radius: 0;
+  background: conic-gradient(
+    from 0deg,
+    transparent  0deg,
+    transparent  310deg,
+    rgba(255,255,255,.15) 325deg,
+    rgba(255,255,255,.7)  340deg,
+    rgba(255,255,255,1)   350deg,
+    rgba(255,255,255,.7)  360deg
+  );
+  animation: beam-spin 4s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes beam-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ── Glow ambiente (radial estático por baixo do card) ──────────── */
+.mf-card-glow {
+  position: absolute; inset: -40px; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%,
+    rgba(255,255,255,.08) 0%,
+    rgba(212,175,55,.04)  40%,
+    transparent           70%
+  );
+  filter: blur(20px);
+  animation: glow-pulse 6s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%,100% { opacity: .7; transform: scale(1); }
+  50%      { opacity: 1;  transform: scale(1.08); }
+}
+
+/* ── Card interior (glass) ──────────────────────────────────────── */
+.mf-card {
+  position: relative; z-index: 1;
+  background: rgba(8, 8, 8, 0.78);
+  backdrop-filter: blur(40px) saturate(1.4);
+  -webkit-backdrop-filter: blur(40px) saturate(1.4);
+  border-radius: 24.5px;
+  padding: 3.5rem;
+  overflow: hidden;
+  /* Variables para o flashlight */
+  --mx: 50%;
+  --my: 50%;
+}
+
+/* ── Flashlight cursor no interior ─────────────────────────────── */
+.mf-flashlight {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(
+    600px circle at var(--mx) var(--my),
+    rgba(255,255,255,.055),
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity .5s ease;
+  border-radius: inherit;
+}
+.mf-card:hover .mf-flashlight { opacity: 1; }
+
+/* ── Top line decorativa ────────────────────────────────────────── */
+.mf-card-top-line {
+  position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,.15), transparent);
+  pointer-events: none;
+}
+
+/* ── Badge de série ─────────────────────────────────────────────── */
+.mf-series-badge {
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .3rem .85rem;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 100px;
+  margin-bottom: 2.25rem;
+  opacity: 0; transform: translateY(10px);
+  position: relative; z-index: 2;
+}
+.mf-badge-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(212,175,55,.8);
+  box-shadow: 0 0 6px rgba(212,175,55,.6);
+  animation: badge-pulse 2.5s ease-in-out infinite;
+}
+@keyframes badge-pulse {
+  0%,100% { box-shadow: 0 0 4px rgba(212,175,55,.5); }
+  50%      { box-shadow: 0 0 10px rgba(212,175,55,.9); }
+}
+.mf-series-badge span:last-child {
+  font-size: .58rem; font-weight: 500; letter-spacing: .2em;
+  text-transform: uppercase; color: rgba(255,255,255,.4);
+}
+
+/* ── Headline ───────────────────────────────────────────────────── */
+.mf-headline-wrap { margin-bottom: 2rem; position: relative; z-index: 2; }
+.mf-headline { display: flex; flex-direction: column; gap: 0; }
+.mf-hl-row { display: block; }
+.mf-hl-mask { display: block; overflow: hidden; line-height: 1.08; }
+.mf-hl-inner {
+  display: block;
+  font-size: clamp(2.4rem, 5.5vw, 4.8rem);
+  font-weight: 700; letter-spacing: -.04em;
+  color: var(--white);
+  transform: translateY(110%); opacity: 0;
+}
+.mf-hl-out {
+  -webkit-text-stroke: 1.5px rgba(255,255,255,.4);
+  color: transparent;
+}
+
+/* ── Body text ──────────────────────────────────────────────────── */
+.mf-body {
+  font-size: clamp(.85rem, 1.1vw, .98rem);
+  font-weight: 300; line-height: 1.8;
+  color: rgba(255,255,255,.45);
+  max-width: 560px;
+  margin-bottom: 2.5rem;
+  opacity: 0; transform: translateY(14px);
+  position: relative; z-index: 2;
+}
+
+/* ── Divisor pontinhos ──────────────────────────────────────────── */
+.mf-divider-dots {
+  display: flex; gap: .5rem; align-items: center;
+  margin-bottom: 2rem;
+  opacity: 0;
+  position: relative; z-index: 2;
+}
+.mf-divider-dots span {
+  width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(255,255,255,.2);
+}
+
+/* ── Stats inline ───────────────────────────────────────────────── */
+.mf-inline-stats {
+  display: flex; align-items: center; gap: 2rem;
+  margin-bottom: 2.75rem;
+  opacity: 0; transform: translateY(12px);
+  position: relative; z-index: 2;
+}
+.mf-stat { display: flex; flex-direction: column; gap: .2rem; }
+.mf-stat-n {
+  font-size: 1.4rem; font-weight: 700; letter-spacing: -.03em;
+  color: rgba(255,255,255,.85);
+}
+.mf-stat-l {
+  font-size: .58rem; font-weight: 500; letter-spacing: .15em;
+  text-transform: uppercase; color: rgba(255,255,255,.28);
+}
+.mf-stat-sep {
+  width: 1px; height: 36px;
+  background: rgba(255,255,255,.1);
+}
+
+/* ── CTA Button com mini beam ───────────────────────────────────── */
+.mf-cta-wrap {
+  display: flex; align-items: center; gap: 1.5rem;
+  opacity: 0; transform: translateY(12px);
+  position: relative; z-index: 2;
+}
+
+.mf-cta-btn {
+  position: relative; display: inline-flex;
+  padding: 1.5px; border-radius: 100px;
+  text-decoration: none; overflow: hidden;
+  isolation: isolate;
+}
+/* Mini beam girando no botão */
+.mf-btn-beam {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 300%; height: 300%;
+  transform: translate(-50%, -50%) rotate(0deg);
+  background: conic-gradient(
+    from 0deg,
+    transparent  0deg,
+    transparent  290deg,
+    rgba(255,255,255,.3) 320deg,
+    rgba(255,255,255,1)  350deg,
+    rgba(255,255,255,.3) 360deg
+  );
+  animation: beam-spin 2.5s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+.mf-btn-inner {
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: .6rem;
+  font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--white);
+  background: rgba(12,12,12,.9);
+  padding: .9rem 2rem; border-radius: 100px;
+  transition: background .35s ease, color .35s ease;
+  white-space: nowrap;
+}
+.mf-btn-inner svg {
+  width: 13px; height: 13px;
+  transition: transform .3s var(--ease-out);
+}
+.mf-cta-btn:hover .mf-btn-inner {
+  background: rgba(30,30,30,.95);
+  color: rgba(255,255,255,.9);
+}
+.mf-cta-btn:hover .mf-btn-inner svg { transform: translateX(3px); }
+
+/* Shimmer sweep no hover */
+.mf-btn-inner::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent);
+  transform: skewX(-15deg);
+  transition: left .7s var(--ease-out);
+  border-radius: inherit;
+}
+.mf-cta-btn:hover .mf-btn-inner::before { left: 160%; }
+
+.mf-cta-sub {
+  font-size: .6rem; font-weight: 400; letter-spacing: .1em;
+  color: rgba(255,255,255,.22);
+}
+
+/* ── Corner decorations ─────────────────────────────────────────── */
+.mf-corner {
+  position: absolute; width: 14px; height: 14px;
+  pointer-events: none; z-index: 3; opacity: .35;
+}
+.mf-corner::before, .mf-corner::after {
+  content: ''; position: absolute;
+  background: rgba(255,255,255,.6); border-radius: 1px;
+}
+.mf-corner::before { width: 100%; height: 1px; top: 0; left: 0; }
+.mf-corner::after  { width: 1px; height: 100%; top: 0; left: 0; }
+
+.mf-corner-tl { top: 16px; left: 16px; }
+.mf-corner-tr { top: 16px; right: 16px; transform: scaleX(-1); }
+.mf-corner-bl { bottom: 16px; left: 16px; transform: scaleY(-1); }
+.mf-corner-br { bottom: 16px; right: 16px; transform: scale(-1); }
+
+/* ── Footer text ────────────────────────────────────────────────── */
+.mf-footer-text {
+  font-size: .68rem; font-weight: 400; letter-spacing: .2em;
+  text-transform: uppercase; color: rgba(255,255,255,.18);
+  text-align: center; opacity: 0;
+  font-style: italic;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .mf-inner { padding: 5rem 1.25rem; }
+  .mf-card  { padding: 2.25rem 1.75rem; }
+  .mf-hl-inner { font-size: clamp(2rem, 9vw, 3rem); }
+  .mf-inline-stats { gap: 1.25rem; }
+  .mf-cta-wrap { flex-direction: column; align-items: flex-start; }
+}
+</style>
+
+<script>
+/* ── Quarta dobra — animações ───────────────────────────────────── */
+(function () {
+  'use strict';
+
+  /* ─── Entrance timeline ─────────────────────────────────── */
+  const mfTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#manifesto',
+      start: 'top 68%',
+      toggleActions: 'play none none none',
+    },
+    defaults: { ease: 'power3.out' },
+  });
+
+  // Eyebrow
+  mfTl.to('#mf-eyebrow', { opacity: 1, y: 0, duration: .9 }, 0);
+
+  // Card wrap — escala e sobe
+  mfTl.to('#mf-card-wrap', {
+    opacity: 1, scale: 1, y: 0, duration: 1.4, ease: 'expo.out',
+  }, .15);
+
+  // Badge
+  mfTl.to('#mf-badge', { opacity: 1, y: 0, duration: .8 }, .6);
+
+  // Headline lines (masked)
+  mfTl.to('.mf-hl-inner', {
+    y: '0%', opacity: 1, duration: 1.1, stagger: .1, ease: 'power4.out',
+  }, .75);
+
+  // Body
+  mfTl.to('#mf-body', { opacity: 1, y: 0, duration: 1 }, 1.1);
+
+  // Dots
+  mfTl.to('#mf-div-dots', { opacity: 1, duration: .6 }, 1.3);
+
+  // Stats
+  mfTl.to('#mf-stats', { opacity: 1, y: 0, duration: .9 }, 1.35);
+
+  // CTA
+  mfTl.to('#mf-cta', { opacity: 1, y: 0, duration: .9 }, 1.5);
+
+  // Footer
+  mfTl.to('#mf-footer', { opacity: 1, duration: .8 }, 1.7);
+
+  /* ─── Subtle parallax no vídeo de fundo ─────────────────── */
+  gsap.to('.mf-video', {
+    scrollTrigger: {
+      trigger: '#manifesto',
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: 1.5,
+    },
+    y: 80, ease: 'none',
+  });
+
+  /* ─── Card hover 3D tilt ────────────────────────────────── */
+  const cardWrap = document.getElementById('mf-card-wrap');
+  if (cardWrap) {
+    cardWrap.addEventListener('mousemove', (e) => {
+      const r  = cardWrap.getBoundingClientRect();
+      const dx = ((e.clientX - r.left)  / r.width  - .5) * 7;
+      const dy = ((e.clientY - r.top)   / r.height - .5) * 5;
+      gsap.to(cardWrap, {
+        rotationY: dx, rotationX: -dy,
+        duration: .6, ease: 'power2.out',
+        transformPerspective: 1000,
+      });
+    });
+    cardWrap.addEventListener('mouseleave', () => {
+      gsap.to(cardWrap, {
+        rotationX: 0, rotationY: 0,
+        duration: 1, ease: 'elastic.out(1,.5)',
+      });
+    });
+  }
+
+  /* ─── CTA button magnetic ───────────────────────────────── */
+  const ctaBtn = document.querySelector('.mf-cta-btn');
+  if (ctaBtn) {
+    ctaBtn.addEventListener('mousemove', (e) => {
+      const r  = ctaBtn.getBoundingClientRect();
+      const dx = (e.clientX - r.left - r.width  / 2) * 0.22;
+      const dy = (e.clientY - r.top  - r.height / 2) * 0.22;
+      gsap.to(ctaBtn, { x: dx, y: dy, duration: .4, ease: 'power2.out' });
+    });
+    ctaBtn.addEventListener('mouseleave', () => {
+      gsap.to(ctaBtn, { x: 0, y: 0, duration: .7, ease: 'elastic.out(1,.5)' });
+    });
+  }
+
+  /* ─── Beam speed acelera no hover do card ───────────────── */
+  const beam = document.querySelector('.mf-beam');
+  if (beam && cardWrap) {
+    cardWrap.addEventListener('mouseenter', () => {
+      beam.style.animationDuration = '2s';
+    });
+    cardWrap.addEventListener('mouseleave', () => {
+      beam.style.animationDuration = '4s';
+    });
+  }
+
+  /* ─── Exit fade ─────────────────────────────────────────── */
+  gsap.fromTo('#mf-inner',
+    { y: 0, opacity: 1 },
+    {
+      immediateRender: false,
+      scrollTrigger: {
+        trigger: '#manifesto',
+        start: 'bottom 60%',
+        end: 'bottom top',
+        scrub: 1,
+      },
+      y: -40, opacity: 0, ease: 'none',
+    }
+  );
+
+})();
+</script>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     REFINAMENTO FINAL — CSS
+══════════════════════════════════════════════════════════════════ -->
+<style>
+/* ─── CUSTOM CURSOR ─────────────────────────────────────────────── */
+#cursor-dot, #cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 50%;
+  will-change: transform;
+}
+#cursor-dot {
+  width: 5px; height: 5px;
+  background: #fff;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+}
+#cursor-ring {
+  width: 34px; height: 34px;
+  border: 1px solid rgba(28,28,28,.22);
+  background: transparent;
+  transform: translate(-50%, -50%);
+  transition: width .35s var(--ease-elastic),
+              height .35s var(--ease-elastic),
+              border-color .3s ease,
+              opacity .3s ease;
+}
+/* Expand ring on interactives */
+.cursor-hover #cursor-ring {
+  width: 52px; height: 52px;
+  border-color: rgba(28,28,28,.45);
+}
+/* Invert on dark sections */
+.cursor-dark #cursor-ring { border-color: rgba(255,255,255,.25); }
+.cursor-dark.cursor-hover #cursor-ring { border-color: rgba(255,255,255,.55); }
+
+/* Hide on touch */
+@media (pointer: coarse) {
+  #cursor-dot, #cursor-ring { display: none; }
+}
+
+/* ─── SCROLL PROGRESS BAR ───────────────────────────────────────── */
+#scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 1.5px;
+  width: 0%;
+  z-index: 500;
+  background: linear-gradient(
+    to right,
+    var(--stone-600),
+    #D4AF37 50%,
+    var(--stone-600)
+  );
+  transform-origin: left;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+
+/* ─── SECTION HUD ───────────────────────────────────────────────── */
+#section-hud {
+  position: fixed;
+  bottom: 2.5rem;
+  right: 2.5rem;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+#section-hud.visible { opacity: 1; transform: translateX(0); }
+#hud-num {
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  color: var(--stone-900);
+  transition: color .4s ease;
+  font-variant-numeric: tabular-nums;
+}
+.hud-line {
+  width: 24px; height: 1px;
+  background: var(--stone-300);
+  transition: background .4s ease;
+}
+.hud-total {
+  font-size: .62rem;
+  font-weight: 400;
+  letter-spacing: .12em;
+  color: var(--stone-400);
+  transition: color .4s ease;
+}
+/* Invert on dark sections */
+#section-hud.hud-dark #hud-num    { color: rgba(255,255,255,.7); }
+#section-hud.hud-dark .hud-line   { background: rgba(255,255,255,.2); }
+#section-hud.hud-dark .hud-total  { color: rgba(255,255,255,.3); }
+
+/* ─── FEATURES SECTION — dot grid texture ───────────────────────── */
+.feat-dot-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(0,0,0,.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: .55;
+}
+
+/* ─── STATS SECTION — diagonal stripe texture ───────────────────── */
+.stats-stripe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -52deg,
+    transparent,
+    transparent 14px,
+    rgba(0,0,0,.018) 14px,
+    rgba(0,0,0,.018) 15px
+  );
+  opacity: 1;
+}
+
+/* ─── SECTION BRIDGE (stats → verdict) ─────────────────────────── */
+.section-bridge {
+  position: relative;
+  height: 120px;
+  background: linear-gradient(to bottom, var(--canvas), var(--stone-900));
+  overflow: hidden;
+}
+.section-bridge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ─── STAR CANVAS ───────────────────────────────────────────────── */
+#star-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .55;
+}
+
+/* ─── ENHANCED NAV ──────────────────────────────────────────────── */
+.nav {
+  transition: transform .5s var(--ease-smooth),
+              background .4s ease,
+              border-color .4s ease,
+              opacity .4s ease;
+}
+.nav.nav-hidden { transform: translateY(-100%); }
+
+/* ─── GOLD ACCENT GLOW on eyebrows ─────────────────────────────── */
+.feat-eyebrow::after,
+.stats-eyebrow::after {
+  content: '';
+  display: block;
+  width: 0; height: 1px;
+  background: linear-gradient(to right, #D4AF37, transparent);
+  margin-top: .3rem;
+  transition: width 1s var(--ease-out);
+}
+.feat-eyebrow.accent-ready::after { width: 60px; }
+
+/* ─── STAT CARDS — elevated hover ──────────────────────────────── */
+.stat-card {
+  cursor: default;
+  transition: background .3s ease, transform .35s var(--ease-elastic),
+              box-shadow .35s ease;
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.09);
+}
+.stat-card-alt:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.35);
+}
+
+/* ─── VERDICT CARDS — border pulse on focus ─────────────────────── */
+@keyframes border-shimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.vd-card:hover {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.1),
+              0 20px 50px rgba(0,0,0,.3);
+}
+
+/* ─── ANIMATED UNDERLINE on nav links ──────────────────────────── */
+.nav-links a {
+  display: inline-flex;
+  flex-direction: column;
+}
+.nav-links a::after {
+  background: var(--white); /* white on dark hero */
+}
+
+/* ─── FEATURES accordion item — gold left border on open ───────── */
+.acc-item.is-open {
+  border-bottom-color: rgba(212,175,55,.2);
+}
+.acc-item.is-open .acc-body p {
+  border-left-color: rgba(212,175,55,.25);
+}
+
+/* ─── HERO canvas grain overlay ─────────────────────────────────── */
+.hero-sticky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ─── MANIFESTO section — extra grain ──────────────────────────── */
+.manifesto-section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: .04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ─── SCROLL-DRIVEN horizontal accent line ──────────────────────── */
+.mf-eyebrow::before {
+  content: '';
+  display: block;
+  width: 0; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(212,175,55,.6));
+  margin-bottom: .3rem;
+  transition: width 1.2s var(--ease-out);
+}
+.mf-eyebrow.accent-ready::before { width: 50px; }
+
+/* ─── BADGE DOT tooltip-like on manifesto ──────────────────────── */
+.mf-series-badge:hover span:last-child { color: rgba(255,255,255,.65); }
+.mf-series-badge {
+  transition: background .3s ease, border-color .3s ease;
+}
+.mf-series-badge:hover {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.14);
+}
+</style>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     REFINAMENTO FINAL — JS
+══════════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ─── 1. CUSTOM CURSOR ──────────────────────────────────────── */
+  const cursorDot  = document.getElementById('cursor-dot');
+  const cursorRing = document.getElementById('cursor-ring');
+  const isTouch    = window.matchMedia('(pointer: coarse)').matches;
+
+  if (!isTouch && cursorDot && cursorRing) {
+    let mx = -100, my = -100;
+    let rx = -100, ry = -100;
+
+    // Dot follows instantly
+    document.addEventListener('mousemove', (e) => {
+      mx = e.clientX; my = e.clientY;
+      gsap.set(cursorDot, { x: mx, y: my });
+    });
+
+    // Ring lerps behind with GSAP ticker
+    gsap.ticker.add(() => {
+      rx += (mx - rx) * 0.1;
+      ry += (my - ry) * 0.1;
+      gsap.set(cursorRing, { x: rx, y: ry });
+    });
+
+    // Scale on interactives
+    const interactives = 'a, button, .acc-trigger, .vdc-btn, .mf-cta-btn, .stat-card, .vd-card, .detail-chip, .feat-badge';
+    document.querySelectorAll(interactives).forEach((el) => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    // Dark cursor on dark sections
+    const darkSections = ['#verdict', '#manifesto'];
+    darkSections.forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top 50%',
+        end: 'bottom 50%',
+        onEnter:     () => document.body.classList.add('cursor-dark'),
+        onLeave:     () => document.body.classList.remove('cursor-dark'),
+        onEnterBack: () => document.body.classList.add('cursor-dark'),
+        onLeaveBack: () => document.body.classList.remove('cursor-dark'),
+      });
+    });
+
+    // Show ring when mouse enters page
+    document.addEventListener('mouseenter', () => gsap.to(cursorRing, { opacity: 1, duration: .3 }));
+    document.addEventListener('mouseleave', () => gsap.to(cursorRing, { opacity: 0, duration: .3 }));
+  }
+
+  /* ─── 2. SCROLL PROGRESS BAR ────────────────────────────────── */
+  const progressBar = document.getElementById('scroll-progress');
+  if (progressBar) {
+    // Show bar after first scroll
+    let barShown = false;
+    ScrollTrigger.create({
+      trigger: 'body',
+      start: 'top top',
+      end: 'bottom bottom',
+      onUpdate(self) {
+        progressBar.style.width = (self.progress * 100) + '%';
+        if (!barShown && self.progress > 0.01) {
+          gsap.to(progressBar, { opacity: 1, duration: .5 });
+          barShown = true;
+        }
+      },
+    });
+  }
+
+  /* ─── 3. SECTION HUD ────────────────────────────────────────── */
+  const hud     = document.getElementById('section-hud');
+  const hudNum  = document.getElementById('hud-num');
+  const sections = [
+    { el: '#hero-scene', num: '01', dark: false },
+    { el: '#features',   num: '02', dark: false },
+    { el: '#stats',      num: '03', dark: false },
+    { el: '#verdict',    num: '03', dark: true  },
+    { el: '#manifesto',  num: '04', dark: true  },
+  ];
+
+  // Show HUD after scrolling past hero
+  ScrollTrigger.create({
+    trigger: '#features',
+    start: 'top 80%',
+    onEnter:     () => { hud.classList.add('visible'); },
+    onLeaveBack: () => { hud.classList.remove('visible'); },
+  });
+
+  sections.forEach(({ el, num, dark }) => {
+    const target = document.querySelector(el);
+    if (!target) return;
+    ScrollTrigger.create({
+      trigger: target,
+      start: 'top 50%',
+      end: 'bottom 50%',
+      onEnter()     { animateHudNum(num); hud.classList.toggle('hud-dark', dark); },
+      onEnterBack() { animateHudNum(num); hud.classList.toggle('hud-dark', dark); },
+    });
+  });
+
+  function animateHudNum(n) {
+    if (!hudNum) return;
+    gsap.fromTo(hudNum,
+      { opacity: 0, y: -8 },
+      { opacity: 1, y: 0, duration: .4, ease: 'power2.out',
+        onStart() { hudNum.textContent = n; } }
+    );
+  }
+
+  /* ─── 4. NAV HIDE / SHOW ON SCROLL DIRECTION ────────────────── */
+  let lastScroll = 0;
+  let navHidden  = false;
+  const nav      = document.getElementById('nav');
+
+  lenis && lenis.on('scroll', ({ scroll }) => {
+    const delta = scroll - lastScroll;
+    lastScroll  = scroll;
+
+    // Only hide after scrolling past hero (200px)
+    if (scroll < 200) {
+      if (navHidden) { nav.classList.remove('nav-hidden'); navHidden = false; }
+      return;
+    }
+
+    if (delta > 4 && !navHidden) {
+      nav.classList.add('nav-hidden');
+      navHidden = true;
+    } else if (delta < -4 && navHidden) {
+      nav.classList.remove('nav-hidden');
+      navHidden = false;
+    }
+  });
+
+  /* ─── 5. STAR PARTICLE CANVAS ───────────────────────────────── */
+  const starCanvas = document.getElementById('star-canvas');
+  if (starCanvas) {
+    const sCtx = starCanvas.getContext('2d');
+    let stars   = [];
+    let sW = 0, sH = 0;
+
+    function resizeStars() {
+      sW = starCanvas.width  = starCanvas.offsetWidth;
+      sH = starCanvas.height = starCanvas.offsetHeight;
+      createStars();
+    }
+
+    function createStars() {
+      stars = [];
+      const count = Math.floor((sW * sH) / 10000); // density
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * sW,
+          y: Math.random() * sH,
+          r: Math.random() * 1.1 + 0.2,
+          a: Math.random(),       // current opacity
+          da: (Math.random() - .5) * 0.004, // flicker speed
+          baseA: Math.random() * .35 + .05,
+        });
+      }
+    }
+
+    function drawStars() {
+      sCtx.clearRect(0, 0, sW, sH);
+      stars.forEach((s) => {
+        s.a += s.da;
+        if (s.a > s.baseA + .15 || s.a < s.baseA - .15) s.da *= -1;
+        sCtx.beginPath();
+        sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(255,255,255,${Math.max(0, s.a)})`;
+        sCtx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    resizeStars();
+    drawStars();
+    window.addEventListener('resize', () => {
+      clearTimeout(window._starResize);
+      window._starResize = setTimeout(resizeStars, 200);
+    });
+  }
+
+  /* ─── 6. GOLD ACCENT LINE ON EYEBROWS ──────────────────────── */
+  ['.feat-eyebrow', '.mf-eyebrow'].forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 80%',
+      once: true,
+      onEnter() { el.classList.add('accent-ready'); },
+    });
+  });
+
+  /* ─── 7. PARALLAX DEPTH on section textures ─────────────────── */
+  gsap.to('.feat-dot-grid', {
+    scrollTrigger: {
+      trigger: '#features',
+      start: 'top bottom', end: 'bottom top', scrub: 1,
+    },
+    y: 40, ease: 'none',
+  });
+
+  gsap.to('.stats-stripe', {
+    scrollTrigger: {
+      trigger: '#stats',
+      start: 'top bottom', end: 'bottom top', scrub: 1.5,
+    },
+    y: 60, ease: 'none',
+  });
+
+  /* ─── 8. SECTION BRIDGE PARALLAX ───────────────────────────── */
+  gsap.fromTo('.section-bridge',
+    { scaleY: 1 },
+    {
+      scrollTrigger: {
+        trigger: '.section-bridge',
+        start: 'top bottom', end: 'bottom top', scrub: 1,
+      },
+      scaleY: 1.15, ease: 'none',
+      transformOrigin: 'top center',
+    }
+  );
+
+  /* ─── 9. STAT CARDS micro-float ─────────────────────────────── */
+  document.querySelectorAll('.stat-card').forEach((card, i) => {
+    gsap.to(card, {
+      y: -6,
+      duration: 2.5 + i * 0.4,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+      delay: i * 0.3,
+    });
+  });
+
+  /* ─── 10. VD-CARDS staggered glow pulse ─────────────────────── */
+  document.querySelectorAll('.vd-card').forEach((card, i) => {
+    gsap.to(card, {
+      boxShadow: i === 1
+        ? '0 0 40px rgba(212,175,55,.08), 0 20px 50px rgba(0,0,0,.3)'
+        : '0 0 20px rgba(255,255,255,.03), 0 20px 40px rgba(0,0,0,.25)',
+      duration: 3 + i,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+      delay: i * 1.2,
+    });
+  });
+
+  /* ─── 11. HERO chips occasional twinkle ─────────────────────── */
+  function twinkleChip(id, delay) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    gsap.to(el, {
+      boxShadow: '0 0 20px rgba(255,255,255,.12)',
+      duration: .6,
+      delay,
+      ease: 'power2.inOut',
+      yoyo: true,
+      repeat: 1,
+      onComplete() {
+        setTimeout(() => twinkleChip(id, Math.random() * 6 + 4), 0);
+      },
+    });
+  }
+  setTimeout(() => { twinkleChip('chip-material', 0); }, 2000);
+  setTimeout(() => { twinkleChip('chip-weight',   0); }, 3500);
+  setTimeout(() => { twinkleChip('chip-series',   0); }, 5000);
+
+  /* ─── 12. BADGE dot color cycle (manifesto) ─────────────────── */
+  gsap.to('.mf-badge-dot', {
+    backgroundColor: 'rgba(255,255,255,.6)',
+    duration: 3, ease: 'sine.inOut',
+    yoyo: true, repeat: -1, delay: 2,
+  });
+
+  /* ─── 13. ACCORDION gold shimmer on open ────────────────────── */
+  document.querySelectorAll('.acc-trigger').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.acc-item');
+      if (item.classList.contains('is-open')) {
+        gsap.fromTo(item,
+          { backgroundImage: 'linear-gradient(to right, rgba(212,175,55,.04), transparent)' },
+          { backgroundImage: 'linear-gradient(to right, transparent, transparent)',
+            duration: 1.2, ease: 'power2.out' }
+        );
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>

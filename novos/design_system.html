@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Design System — White Edition</title>
+
+    <!-- Tailwind CDN -->
+    <script src="../assets/templates/digital-architect.aura.build/assets/resource_3fa48481346f.js"></script>
+    <!-- Iconify -->
+    <script src="../assets/templates/digital-architect.aura.build/assets/iconify-icon_d39ffc6e4c56.js"></script>
+    <!-- Inter Font (Google) -->
+    <link href="../assets/templates/digital-architect.aura.build/assets/css2_19fd9cc6b396.css" rel="stylesheet" />
+
+    <style>
+        /* ─── DESIGN TOKENS ──────────────────────────────────────────── */
+        :root {
+            --white:        #FFFFFF;
+            --off-white:    #F5F5F0;
+            --canvas:       #EAEAE5;
+            --stone-100:    #E0E0DB;
+            --stone-200:    #D0D0CB;
+            --stone-300:    #BEBEBB;
+            --stone-400:    #A0A09E;
+            --stone-500:    #8B8B88;
+            --stone-600:    #6B6B69;
+            --stone-700:    #4A4A48;
+            --stone-800:    #2E2E2D;
+            --stone-900:    #1C1C1C;
+            --black:        #000000;
+
+            --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-smooth:  cubic-bezier(0.4, 0, 0.2, 1);
+
+            --shadow-sm:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+            --shadow-md:    0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+            --shadow-lg:    0 20px 60px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.06);
+            --shadow-glow:  0 0 40px rgba(28,28,28,.15), 0 0 80px rgba(28,28,28,.06);
+        }
+
+        /* ─── BASE ────────────────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--white);
+            color: var(--stone-900);
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: var(--stone-300) transparent;
+        }
+
+        ::selection { background: var(--stone-900); color: var(--white); }
+
+        iconify-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+        }
+
+        /* ─── ANIMATED BACKGROUND LAYERS ─────────────────────────────── */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(0,0,0,.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0,0,0,.03) 1px, transparent 1px);
+        }
+
+        .bg-grid-dense {
+            background-size: 20px 20px;
+            background-image:
+                linear-gradient(to right, rgba(0,0,0,.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0,0,0,.04) 1px, transparent 1px);
+        }
+
+        /* Floating glow orbs */
+        @keyframes float-a {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            33%       { transform: translate(30px,-40px) scale(1.08); }
+            66%       { transform: translate(-20px,20px) scale(0.95); }
+        }
+        @keyframes float-b {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            40%       { transform: translate(-40px,30px) scale(1.12); }
+            80%       { transform: translate(20px,-20px) scale(0.92); }
+        }
+        @keyframes float-c {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            50%       { transform: translate(20px,40px) scale(1.06); }
+        }
+
+        .orb-a { animation: float-a 12s ease-in-out infinite; }
+        .orb-b { animation: float-b 15s ease-in-out infinite; }
+        .orb-c { animation: float-c 10s ease-in-out infinite; }
+
+        /* Noise overlay */
+        .noise-overlay {
+            position: absolute;
+            inset: 0;
+            opacity: .025;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Animated shimmer gradient background */
+        @keyframes gradient-shift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animated-gradient-bg {
+            background: linear-gradient(-45deg, #ffffff, #f5f5f0, #e8e8e3, #f2f2ed, #ffffff);
+            background-size: 400% 400%;
+            animation: gradient-shift 20s ease infinite;
+        }
+
+        /* ─── TEXT EFFECTS ────────────────────────────────────────────── */
+
+        /* Transparent / Outline text — the signature effect */
+        .text-outline {
+            -webkit-text-stroke: 1.5px var(--stone-900);
+            color: transparent;
+        }
+        .text-outline-thin {
+            -webkit-text-stroke: 1px var(--stone-500);
+            color: transparent;
+        }
+
+        /* Gradient text (solid → faded) */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--stone-900) 0%, var(--stone-400) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ─── REVEAL ANIMATIONS ───────────────────────────────────────── */
+
+        /* Scroll reveal — translateY */
+        .reveal {
+            opacity: 0;
+            transform: translateY(2rem);
+            transition: opacity 1s var(--ease-out), transform 1s var(--ease-out);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Blur-in reveal (Gemini style) */
+        .reveal-blur {
+            opacity: 0;
+            transform: translateY(1.5rem);
+            filter: blur(8px);
+            transition: opacity 0.9s var(--ease-out),
+                        transform 0.9s var(--ease-out),
+                        filter 0.9s var(--ease-out);
+        }
+        .reveal-blur.active {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* Masked text reveal (Digital Architect style) */
+        .text-reveal-wrapper {
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: bottom;
+        }
+        .text-reveal-content {
+            display: block;
+            transform: translateY(110%);
+            opacity: 0;
+            transition: transform 1.2s var(--ease-out), opacity 1.2s ease;
+        }
+        .reveal-active .text-reveal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Stagger delays */
+        .delay-100  { transition-delay: .1s; }
+        .delay-200  { transition-delay: .2s; }
+        .delay-300  { transition-delay: .3s; }
+        .delay-400  { transition-delay: .4s; }
+        .delay-500  { transition-delay: .5s; }
+        .delay-600  { transition-delay: .6s; }
+        .delay-700  { transition-delay: .7s; }
+        .delay-900  { transition-delay: .9s; }
+
+        /* Animation-in (Gemini animations style) */
+        @keyframes animationIn {
+            0%   { opacity: 0; transform: translateY(30px); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0);    filter: blur(0); }
+        }
+        .anim-in { animation: animationIn 0.9s var(--ease-out) both; }
+
+        /* ─── NAV ─────────────────────────────────────────────────────── */
+        .nav-load {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.8s ease-out;
+        }
+        .nav-load.loaded { opacity: 1; transform: translateY(0); }
+
+        /* ─── CAROUSEL ────────────────────────────────────────────────── */
+        .carousel-slide {
+            position: absolute;
+            inset: 0;
+            transition: opacity 1.5s ease-in-out;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .carousel-slide.active { opacity: 1; }
+        .carousel-slide img {
+            width: 100%; height: 100%; object-fit: cover;
+            transform: scale(1);
+            transition: transform 10s ease-out;
+        }
+        .carousel-slide.active img { transform: scale(1.1); }
+
+        /* ─── BUTTONS ─────────────────────────────────────────────────── */
+
+        /* Shimmer / Beam button */
+        .btn-beam {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s var(--ease-smooth);
+        }
+        .btn-beam::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent);
+            transform: skewX(-15deg);
+            transition: left .6s var(--ease-out);
+        }
+        .btn-beam:hover::before { left: 160%; }
+        .btn-beam:hover {
+            box-shadow: 0 0 30px rgba(28,28,28,.18);
+            transform: translateY(-2px);
+        }
+
+        /* Outline pulse button */
+        .btn-pulse {
+            position: relative;
+            transition: all 0.3s var(--ease-smooth);
+        }
+        .btn-pulse::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 1px solid currentColor;
+            border-radius: inherit;
+            opacity: 0;
+            transform: scale(1.05);
+            transition: all 0.4s var(--ease-out);
+        }
+        .btn-pulse:hover::after { opacity: .35; transform: scale(1); }
+        .btn-pulse:hover { transform: translateY(-1px); }
+
+        /* Ghost magnetic hover */
+        .btn-ghost {
+            transition: all 0.25s var(--ease-elastic);
+        }
+        .btn-ghost:hover {
+            background: var(--stone-900);
+            color: var(--white);
+            transform: scale(1.04);
+        }
+
+        /* ─── FLASHLIGHT CARD ─────────────────────────────────────────── */
+        .flashlight-card { position: relative; }
+        .flashlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(28,28,28,.07), transparent 40%);
+            opacity: 0;
+            transition: opacity .5s;
+            pointer-events: none;
+            z-index: 2;
+            border-radius: inherit;
+        }
+        .flashlight-card:hover::before { opacity: 1; }
+
+        /* ─── GLOW ON HOVER ───────────────────────────────────────────── */
+        .glow-hover {
+            transition: box-shadow 0.35s var(--ease-smooth), transform 0.35s var(--ease-smooth);
+        }
+        .glow-hover:hover {
+            box-shadow: var(--shadow-glow);
+            transform: translateY(-3px);
+        }
+
+        /* ─── MARQUEE ─────────────────────────────────────────────────── */
+        @keyframes marquee-scroll {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-100%); }
+        }
+        .marquee-container { display: flex; overflow: hidden; user-select: none; }
+        .marquee-content {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-around;
+            min-width: 100%;
+            animation: marquee-scroll 40s linear infinite;
+        }
+        .marquee-content.reverse { animation-direction: reverse; animation-duration: 55s; }
+
+        /* ─── SECTION BACKGROUNDS ─────────────────────────────────────── */
+        .section-bg-warm {
+            background: linear-gradient(180deg, var(--white) 0%, var(--off-white) 100%);
+        }
+        .section-bg-canvas {
+            background: var(--canvas);
+        }
+        .section-bg-dark {
+            background: var(--stone-900);
+            color: var(--white);
+        }
+
+        /* Animated section border */
+        @keyframes border-glow {
+            0%, 100% { opacity: .4; }
+            50%       { opacity: 1; }
+        }
+        .animated-border {
+            position: relative;
+        }
+        .animated-border::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--stone-300), transparent);
+            animation: border-glow 4s ease-in-out infinite;
+        }
+
+        /* ─── INPUT STYLES ────────────────────────────────────────────── */
+        .ds-input {
+            width: 100%;
+            padding: .75rem 1rem;
+            border: 1px solid var(--stone-300);
+            background: var(--white);
+            color: var(--stone-900);
+            font-size: .875rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .25s var(--ease-smooth), box-shadow .25s var(--ease-smooth);
+            border-radius: 4px;
+        }
+        .ds-input:focus {
+            border-color: var(--stone-900);
+            box-shadow: 0 0 0 3px rgba(28,28,28,.08);
+        }
+        .ds-input::placeholder { color: var(--stone-400); }
+
+        /* ─── CARD STYLES ─────────────────────────────────────────────── */
+        .ds-card {
+            border: 1px solid var(--stone-200);
+            background: var(--white);
+            transition: border-color .3s, background .3s, box-shadow .3s, transform .3s;
+        }
+        .ds-card:hover {
+            border-color: var(--stone-400);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        /* ─── BADGE ───────────────────────────────────────────────────── */
+        .badge-glass {
+            backdrop-filter: blur(12px);
+            background: rgba(255,255,255,.6);
+            border: 1px solid rgba(255,255,255,.5);
+        }
+
+        /* ─── TOOLTIP ─────────────────────────────────────────────────── */
+        .tooltip-box {
+            transform: translateY(8px) scale(.96);
+            opacity: 0;
+            transition: all .3s var(--ease-elastic);
+            pointer-events: none;
+        }
+        .group:hover .tooltip-box {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* ─── MODAL BACKDROP ──────────────────────────────────────────── */
+        .modal-backdrop {
+            background: rgba(28,28,28,.5);
+            backdrop-filter: blur(8px);
+        }
+
+        /* ─── PARALLAX ────────────────────────────────────────────────── */
+        .parallax-element { will-change: transform; }
+
+        /* ─── SPINNER / LOADER ────────────────────────────────────────── */
+        @keyframes spin-ring {
+            0%   { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spin-ring { animation: spin-ring 1.2s linear infinite; }
+
+        /* Pulse dot */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50%       { opacity: .5; transform: scale(.8); }
+        }
+        .pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+        /* ─── HORIZONTAL SCROLL for component showcase ─────────────────── */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { scrollbar-width: none; }
+
+        /* ─── HERO-SPECIFIC ───────────────────────────────────────────── */
+        .hero-outline-word {
+            display: block;
+            font-size: clamp(4rem, 12vw, 10rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: .9;
+        }
+
+        /* Animated underline for links */
+        .animated-underline {
+            position: relative;
+        }
+        .animated-underline::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: 0;
+            width: 0; height: 1px;
+            background: currentColor;
+            transition: width .4s var(--ease-out);
+        }
+        .animated-underline:hover::after { width: 100%; }
+
+        /* ─── SECTION HEADER LABEL ─────────────────────────────────────── */
+        .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .65rem;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--stone-400);
+        }
+
+        /* Icon spin on hover */
+        .icon-spin-hover { transition: transform .7s var(--ease-out); }
+        .group:hover .icon-spin-hover { transform: rotate(180deg); }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen">
+
+<!-- ══════════════════════════════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════════════════════════════ -->
+<header class="fixed top-0 left-0 right-0 z-[100] bg-white/80 backdrop-blur-xl border-b border-stone-200/80 nav-load">
+    <div class="max-w-[1440px] mx-auto flex justify-between items-center px-6 py-4">
+        <nav class="flex items-center gap-8">
+            <a href="#typography"  class="text-xs font-medium tracking-widest uppercase text-stone-600 hover:text-stone-900 transition-colors animated-underline">Typography</a>
+            <a href="#colors"      class="text-xs font-medium tracking-widest uppercase text-stone-600 hover:text-stone-900 transition-colors animated-underline hidden md:block">Colors</a>
+            <a href="#components"  class="text-xs font-medium tracking-widest uppercase text-stone-600 hover:text-stone-900 transition-colors animated-underline hidden md:block">Components</a>
+        </nav>
+
+        <div class="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 group cursor-pointer">
+            <iconify-icon icon="solar:atom-linear" class="text-xl icon-spin-hover"></iconify-icon>
+            <span class="font-bold tracking-tighter text-base">DESIGN&hairsp;SYSTEM</span>
+        </div>
+
+        <nav class="flex items-center gap-8">
+            <a href="#icons"       class="text-xs font-medium tracking-widest uppercase text-stone-600 hover:text-stone-900 transition-colors animated-underline hidden md:block">Icons</a>
+            <a href="#motion"      class="text-xs font-medium tracking-widest uppercase text-stone-600 hover:text-stone-900 transition-colors animated-underline">Motion</a>
+            <span class="text-xs font-mono text-stone-400 border border-stone-200 px-2 py-1 rounded-full hidden md:block">v3.0</span>
+        </nav>
+    </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     00 · HERO — First Fold
+══════════════════════════════════════════════════════════════════ -->
+<section class="relative min-h-screen flex flex-col overflow-hidden pt-[72px]" id="hero">
+
+    <!-- Animated Background Layers -->
+    <div class="absolute inset-0 animated-gradient-bg"></div>
+    <div class="absolute inset-0 bg-grid opacity-60 pointer-events-none"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- Floating Glow Orbs -->
+    <div class="absolute top-[10%] left-[5%] w-[500px] h-[500px] rounded-full bg-stone-200/60 blur-[100px] orb-a pointer-events-none"></div>
+    <div class="absolute bottom-[5%] right-[5%] w-[600px] h-[600px] rounded-full bg-stone-100/80 blur-[120px] orb-b pointer-events-none"></div>
+    <div class="absolute top-[40%] right-[30%] w-[300px] h-[300px] rounded-full bg-stone-300/30 blur-[80px] orb-c pointer-events-none"></div>
+
+    <!-- Main Hero Grid -->
+    <div class="relative z-10 max-w-[1440px] mx-auto w-full flex-1 grid grid-cols-1 md:grid-cols-12 border-b border-stone-200">
+
+        <!-- Left: Carousel + Headline (9 cols) -->
+        <div class="col-span-1 md:col-span-9 relative overflow-hidden min-h-[70vh] border-b md:border-b-0 md:border-r border-stone-200">
+
+            <!-- Carousel -->
+            <div id="hero-carousel" class="absolute inset-0">
+                <div class="carousel-slide active">
+                    <img src="../assets/templates/digital-architect.aura.build/assets/c7fa69dd-d7fb-48f2-a866-ef3663_f6b789593f38.webp"
+                         class="grayscale contrast-110 opacity-30 parallax-element" data-speed="0.04" alt="" />
+                </div>
+                <div class="carousel-slide">
+                    <img src="../assets/templates/digital-architect.aura.build/assets/6c710de5-9712-4c8e-a7db-59ac54_b647957b5aa5.webp"
+                         class="grayscale contrast-110 opacity-30 parallax-element" data-speed="0.04" alt="" />
+                </div>
+                <div class="carousel-slide">
+                    <img src="../assets/templates/digital-architect.aura.build/assets/62cc53b7-3355-4618-b7fa-3283f6_a6d3415bc434.webp"
+                         class="grayscale contrast-110 opacity-30 parallax-element" data-speed="0.04" alt="" />
+                </div>
+            </div>
+
+            <!-- Gradient overlay -->
+            <div class="absolute inset-0 bg-gradient-to-t from-white/90 via-white/20 to-transparent pointer-events-none z-10"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent pointer-events-none z-10"></div>
+
+            <!-- Hero Content -->
+            <div class="absolute inset-0 z-20 flex flex-col justify-between p-8 md:p-14">
+
+                <!-- Top badge row -->
+                <div class="flex items-center gap-3 anim-in" style="animation-delay:.2s">
+                    <span class="badge-glass px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest text-stone-600">White Edition</span>
+                    <span class="badge-glass px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest text-stone-600">v3.0 · 2026</span>
+                    <span class="flex items-center gap-1.5 text-xs font-mono text-stone-400 ml-2">
+                        <span class="w-1.5 h-1.5 bg-stone-800 rounded-full pulse-dot inline-block"></span>
+                        Live
+                    </span>
+                </div>
+
+                <!-- The BIG transparent headline -->
+                <div id="hero-title">
+                    <!-- "DESIGN" — full solid -->
+                    <h1 class="hero-outline-word text-outline anim-in" style="animation-delay:.35s">DESIGN</h1>
+                    <!-- "SYSTEM" — solid fill with gradient -->
+                    <h1 class="hero-outline-word gradient-text anim-in" style="animation-delay:.5s">SYSTEM</h1>
+
+                    <!-- Sub-copy -->
+                    <p class="mt-6 max-w-xl text-base md:text-lg text-stone-500 leading-relaxed font-light anim-in" style="animation-delay:.65s">
+                        A white-mode design system combining editorial grid precision,
+                        fluid animations, and a full component library — built to inspire and scale.
+                    </p>
+
+                    <!-- CTA row -->
+                    <div class="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-4 anim-in" style="animation-delay:.8s">
+                        <button class="btn-beam btn-pulse inline-flex items-center gap-2.5 bg-stone-900 text-white text-sm font-medium tracking-wide px-7 py-3.5 rounded-full">
+                            <iconify-icon icon="solar:layers-minimalistic-linear" class="text-lg"></iconify-icon>
+                            Explore System
+                        </button>
+                        <button class="btn-ghost inline-flex items-center gap-2.5 border border-stone-300 text-stone-700 text-sm font-medium tracking-wide px-7 py-3.5 rounded-full">
+                            <iconify-icon icon="solar:code-linear" class="text-lg"></iconify-icon>
+                            View Tokens
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottom decorative tags -->
+                <div class="flex flex-wrap gap-2 anim-in" style="animation-delay:1s">
+                    <span class="text-xs font-mono text-stone-400 border border-stone-200 px-2.5 py-1 rounded">Inter</span>
+                    <span class="text-xs font-mono text-stone-400 border border-stone-200 px-2.5 py-1 rounded">Tailwind</span>
+                    <span class="text-xs font-mono text-stone-400 border border-stone-200 px-2.5 py-1 rounded">Solar Icons</span>
+                    <span class="text-xs font-mono text-stone-400 border border-stone-200 px-2.5 py-1 rounded">CSS Animations</span>
+                    <span class="text-xs font-mono text-stone-400 border border-stone-200 px-2.5 py-1 rounded">12-Col Grid</span>
+                </div>
+            </div>
+
+            <!-- Decorative parallax icon -->
+            <div class="absolute top-12 right-12 opacity-10 parallax-element pointer-events-none z-20" data-speed="-0.02">
+                <iconify-icon icon="solar:record-circle-linear" class="text-[200px] text-stone-800"></iconify-icon>
+            </div>
+        </div>
+
+        <!-- Right: Stats Column (3 cols) -->
+        <div class="col-span-1 md:col-span-3 grid grid-rows-3 min-h-[30vh] md:min-h-0">
+
+            <div class="row-span-1 border-b border-stone-200 p-8 flex flex-col justify-between group hover:bg-stone-50 transition-colors reveal delay-300 hero-stat flashlight-card">
+                <iconify-icon icon="solar:layers-minimalistic-linear" class="text-3xl text-stone-300 group-hover:text-stone-800 transition-colors duration-500"></iconify-icon>
+                <div>
+                    <div class="text-5xl font-semibold tracking-tighter text-stone-900 group-hover:text-outline transition-all duration-500 counter" data-target="24">0</div>
+                    <span class="text-xs font-mono text-stone-400 mt-1.5 block tracking-widest uppercase">Components</span>
+                </div>
+            </div>
+
+            <div class="row-span-1 border-b border-stone-200 p-8 flex flex-col justify-between group hover:bg-stone-50 transition-colors reveal delay-500 hero-stat flashlight-card">
+                <iconify-icon icon="solar:palette-linear" class="text-3xl text-stone-300 group-hover:text-stone-800 transition-colors duration-500"></iconify-icon>
+                <div>
+                    <div class="text-5xl font-semibold tracking-tighter text-stone-900 counter" data-target="09">0</div>
+                    <span class="text-xs font-mono text-stone-400 mt-1.5 block tracking-widest uppercase">Color Tokens</span>
+                </div>
+            </div>
+
+            <div class="row-span-1 p-8 flex flex-col justify-between group hover:bg-stone-50 transition-colors reveal delay-700 hero-stat relative overflow-hidden flashlight-card">
+                <iconify-icon icon="solar:bolt-linear" class="text-3xl text-stone-300 group-hover:text-stone-800 transition-colors duration-500"></iconify-icon>
+                <div>
+                    <div class="text-5xl font-semibold tracking-tighter text-stone-900 counter" data-target="18">0</div>
+                    <span class="text-xs font-mono text-stone-400 mt-1.5 block tracking-widest uppercase">Animations</span>
+                </div>
+                <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-700">
+                    <iconify-icon icon="solar:star-fall-linear" class="text-5xl text-stone-200 spin-ring"></iconify-icon>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="relative z-10 flex items-center justify-center gap-3 py-5 border-t border-stone-200 anim-in" style="animation-delay:1.2s">
+        <span class="text-xs font-mono text-stone-400 tracking-widest uppercase">Scroll to Explore</span>
+        <iconify-icon icon="solar:arrow-down-bold-duotone" class="text-stone-400 text-lg animate-bounce"></iconify-icon>
+    </div>
+</section>
+
+<!-- MARQUEE DIVIDER 1 -->
+<div class="border-y border-stone-200 overflow-hidden py-5 bg-stone-50">
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Design System</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">White Edition</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Editorial Grid</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Fluid Animations</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Smooth Motion</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+        </div>
+        <div class="marquee-content" aria-hidden="true">
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Design System</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">White Edition</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Editorial Grid</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Fluid Animations</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Smooth Motion</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     01 · TYPOGRAPHY
+══════════════════════════════════════════════════════════════════ -->
+<section id="typography" class="border-b border-stone-200">
+
+    <!-- Section Header -->
+    <div class="max-w-[1440px] mx-auto">
+        <div class="border-b border-stone-200 px-8 md:px-14 py-10 bg-stone-50/60 reveal animated-border">
+            <span class="section-number block mb-2">01 / Foundations</span>
+            <h2 class="text-4xl md:text-5xl font-semibold tracking-tighter text-stone-900">Typography</h2>
+            <p class="mt-3 text-sm text-stone-500 max-w-lg">
+                Primary: <strong class="text-stone-800">Inter</strong> (sans-serif) · Fallback: system-ui, -apple-system, Segoe UI ·
+                Mono: <strong class="text-stone-800">JetBrains Mono</strong>, monospace
+            </p>
+        </div>
+
+        <!-- Font Loading Strategy Info -->
+        <div class="grid grid-cols-1 md:grid-cols-3 border-b border-stone-200">
+            <div class="p-8 md:p-10 border-b md:border-b-0 md:border-r border-stone-200 reveal">
+                <span class="section-number block mb-3">Loading</span>
+                <p class="text-sm text-stone-600 leading-relaxed">
+                    Served via Google Fonts CDN. Preconnect to <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">fonts.googleapis.com</code> and
+                    <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">fonts.gstatic.com</code>.
+                    Weight range: <strong>300–700</strong>. Display: <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">swap</code>.
+                </p>
+            </div>
+            <div class="p-8 md:p-10 border-b md:border-b-0 md:border-r border-stone-200 reveal delay-200">
+                <span class="section-number block mb-3">Scale Base</span>
+                <p class="text-sm text-stone-600 leading-relaxed">
+                    Base: <strong>16px / 1rem</strong>. Scale factor: <strong>1.25 (Major Third)</strong>.
+                    Line heights range from <strong>0.9</strong> (display) to <strong>1.75</strong> (prose).
+                    Tracking: <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">-0.04em</code> (display) to <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">0.2em</code> (labels).
+                </p>
+            </div>
+            <div class="p-8 md:p-10 reveal delay-300">
+                <span class="section-number block mb-3">Usage Rules</span>
+                <p class="text-sm text-stone-600 leading-relaxed">
+                    H1–H2: <strong>semibold / bold</strong> for display. H3–H6: <strong>medium</strong> for structure.
+                    Body: <strong>400</strong> regular. Labels/caps: <strong>mono</strong>, all-caps, tracking-widest.
+                </p>
+            </div>
+        </div>
+
+        <!-- Type Scale -->
+        <div class="divide-y divide-stone-200">
+
+            <!-- Display H1 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Display — H1</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">700 · clamp(4rem,8vw,7rem) · -0.04em · 0.9lh</span>
+                </div>
+                <div class="col-span-7">
+                    <h1 class="font-bold tracking-tighter leading-none text-stone-900" style="font-size: clamp(3.5rem,8vw,7rem)">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content">Digital Architect</span></span>
+                    </h1>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">clamp 4–7rem</span>
+                </div>
+            </div>
+
+            <!-- H1 Outline variant -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal bg-stone-50/40">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Display — Outline</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">stroke: 1.5px · color: transparent</span>
+                </div>
+                <div class="col-span-7">
+                    <h1 class="text-outline font-bold tracking-tighter leading-none" style="font-size: clamp(3.5rem,8vw,7rem)">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content">Transparent Text</span></span>
+                    </h1>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">.text-outline</span>
+                </div>
+            </div>
+
+            <!-- H2 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Heading — H2</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">600 · 3rem · -0.02em · 1lh</span>
+                </div>
+                <div class="col-span-7">
+                    <h2 class="text-5xl font-semibold tracking-tight text-stone-900">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content">Design & Strategy</span></span>
+                    </h2>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">3rem / Tight</span>
+                </div>
+            </div>
+
+            <!-- H3 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal bg-stone-50/40">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Heading — H3</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">500 · 2.25rem · -0.01em · 1.1lh</span>
+                </div>
+                <div class="col-span-7">
+                    <h3 class="text-4xl font-medium tracking-tight text-stone-900">Case Studies</h3>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">2.25rem / Medium</span>
+                </div>
+            </div>
+
+            <!-- H4 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Heading — H4</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">500 · 1.5rem · -0.005em · 1.3lh</span>
+                </div>
+                <div class="col-span-7">
+                    <h4 class="text-2xl font-medium tracking-tight text-stone-900">Product Overview</h4>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">1.5rem</span>
+                </div>
+            </div>
+
+            <!-- H5 + H6 -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal bg-stone-50/40">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Heading — H5 / H6</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">600 · 1rem–1.125rem · 0em</span>
+                </div>
+                <div class="col-span-7 flex flex-col gap-2">
+                    <h5 class="text-lg font-semibold text-stone-900">Sub-section Title (H5)</h5>
+                    <h6 class="text-base font-semibold text-stone-700">Small Section Heading (H6)</h6>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">1rem–1.125rem</span>
+                </div>
+            </div>
+
+            <!-- Body Large -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Body Large</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">400 · 1.125rem · 0 · 1.75lh</span>
+                </div>
+                <div class="col-span-7">
+                    <p class="text-lg leading-relaxed text-stone-700">
+                        Thoughts on the intersection of design, technology, and human psychology.
+                        Exploring how we can build better tools for thought and create meaningful experiences.
+                    </p>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">1.125rem / 1.75</span>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal bg-stone-50/40">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Body</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">400 · 1rem · 0 · 1.625lh</span>
+                </div>
+                <div class="col-span-7">
+                    <p class="text-base leading-relaxed text-stone-700">
+                        The quick brown fox jumps over the lazy dog. A well-crafted paragraph
+                        demonstrates rhythm, spacing, and measure — the three pillars of readable type.
+                    </p>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">1rem / 1.625</span>
+                </div>
+            </div>
+
+            <!-- Body Small -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-baseline reveal">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Body Small</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">400 · 0.875rem · 0 · 1.5lh</span>
+                </div>
+                <div class="col-span-7">
+                    <p class="text-sm leading-relaxed text-stone-600">
+                        Supporting text, descriptions, metadata, and supplementary copy. Used in card bodies,
+                        tooltips, and helper areas. Always maintains a minimum contrast ratio of 4.5:1 (AA).
+                    </p>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">0.875rem / 1.5</span>
+                </div>
+            </div>
+
+            <!-- Caption / Label / Helper -->
+            <div class="grid grid-cols-1 md:grid-cols-12 px-8 md:px-14 py-10 items-start reveal bg-stone-50/40">
+                <div class="col-span-3 mb-3 md:mb-0">
+                    <span class="section-number block">Caption / Label / Helper</span>
+                    <span class="text-xs text-stone-400 font-mono mt-1 block">mono · 0.65–0.75rem · 0.2em · caps</span>
+                </div>
+                <div class="col-span-7 flex flex-col gap-4">
+                    <div class="flex items-center gap-6">
+                        <span class="text-xs font-mono uppercase tracking-widest text-stone-500">Caption text · 0.75rem</span>
+                        <span class="w-px h-4 bg-stone-200"></span>
+                        <span class="text-[0.65rem] font-mono uppercase tracking-[.2em] text-stone-400">Label · 0.65rem</span>
+                        <span class="w-px h-4 bg-stone-200"></span>
+                        <span class="text-xs text-stone-400 italic">Helper text — contextual note</span>
+                    </div>
+                </div>
+                <div class="col-span-2 text-right hidden md:block">
+                    <span class="text-xs font-mono text-stone-300">JetBrains Mono</span>
+                </div>
+            </div>
+
+        </div><!-- / type scale -->
+
+        <!-- Transparent text showcase banner -->
+        <div class="relative overflow-hidden py-20 border-t border-stone-200 bg-stone-50/30 animated-border">
+            <div class="absolute inset-0 bg-grid-dense opacity-30 pointer-events-none"></div>
+            <div class="relative z-10 text-center px-8 reveal">
+                <span class="section-number block mb-6">Signature Effect — Outline Text</span>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                    <span class="text-outline font-bold tracking-tighter leading-none" style="font-size: clamp(3rem,9vw,8rem)">DESIGN</span>
+                    <span class="text-stone-200 text-4xl font-light hidden md:block">×</span>
+                    <span class="gradient-text font-bold tracking-tighter leading-none" style="font-size: clamp(3rem,9vw,8rem)">SYSTEM</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     02 · COLOR SYSTEM
+══════════════════════════════════════════════════════════════════ -->
+<section id="colors" class="border-b border-stone-200 bg-white">
+    <div class="max-w-[1440px] mx-auto">
+
+        <!-- Header -->
+        <div class="border-b border-stone-200 px-8 md:px-14 py-10 bg-stone-50/60 reveal">
+            <span class="section-number block mb-2">02 / Foundations</span>
+            <h2 class="text-4xl md:text-5xl font-semibold tracking-tighter text-stone-900">Color System</h2>
+            <p class="mt-3 text-sm text-stone-500 max-w-2xl">
+                Warm neutral palette anchored to white. Semantic roles: primary/text, surface/background, border, feedback, decorative.
+                All swatches shown with Hex · RGB · HSL values.
+            </p>
+        </div>
+
+        <!-- Main Palette Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-5 border-b border-stone-200">
+            <!-- White -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between border-r border-b border-stone-200 glow-hover cursor-default reveal">
+                <span class="text-sm font-semibold text-stone-800">White</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-500">#FFFFFF</div>
+                    <div class="font-mono text-xs text-stone-400">rgb(255,255,255)</div>
+                    <div class="font-mono text-xs text-stone-400">hsl(0,0%,100%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-400 border border-stone-200 px-1.5 py-0.5 rounded">surface</span>
+                        <span class="text-[10px] font-mono text-stone-400 border border-stone-200 px-1.5 py-0.5 rounded">bg</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Off-White -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between bg-[#F5F5F0] border-r border-b border-stone-200 glow-hover cursor-default reveal delay-100">
+                <span class="text-sm font-semibold text-stone-800">Off-White</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-500">#F5F5F0</div>
+                    <div class="font-mono text-xs text-stone-400">rgb(245,245,240)</div>
+                    <div class="font-mono text-xs text-stone-400">hsl(60,11%,95%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-400 border border-stone-300 px-1.5 py-0.5 rounded">secondary-bg</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Canvas -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between bg-[#EAEAE5] border-r border-b border-stone-200 glow-hover cursor-default reveal delay-200">
+                <span class="text-sm font-semibold text-stone-800">Canvas</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-600">#EAEAE5</div>
+                    <div class="font-mono text-xs text-stone-500">rgb(234,234,229)</div>
+                    <div class="font-mono text-xs text-stone-500">hsl(60,7%,91%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-500 border border-stone-400 px-1.5 py-0.5 rounded">canvas</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Stone 300 -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between bg-[#BEBEBB] border-r border-b border-stone-200 glow-hover cursor-default reveal delay-300">
+                <span class="text-sm font-semibold text-stone-700">Stone 300</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-600">#BEBEBB</div>
+                    <div class="font-mono text-xs text-stone-600">rgb(190,190,187)</div>
+                    <div class="font-mono text-xs text-stone-600">hsl(60,2%,74%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-600 border border-stone-500 px-1.5 py-0.5 rounded">border</span>
+                        <span class="text-[10px] font-mono text-stone-600 border border-stone-500 px-1.5 py-0.5 rounded">disabled</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Stone 500 -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between bg-[#8B8B88] border-b border-stone-200 glow-hover cursor-default reveal delay-400">
+                <span class="text-sm font-semibold text-white">Stone 500</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-200">#8B8B88</div>
+                    <div class="font-mono text-xs text-stone-300">rgb(139,139,136)</div>
+                    <div class="font-mono text-xs text-stone-300">hsl(60,1%,54%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-200 border border-stone-300 px-1.5 py-0.5 rounded">muted</span>
+                        <span class="text-[10px] font-mono text-stone-200 border border-stone-300 px-1.5 py-0.5 rounded">secondary</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dark row -->
+        <div class="grid grid-cols-2 md:grid-cols-5 border-b border-stone-200">
+            <!-- Stone 700 -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between bg-[#4A4A48] border-r border-b border-stone-200 glow-hover cursor-default reveal">
+                <span class="text-sm font-semibold text-stone-200">Stone 700</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-300">#4A4A48</div>
+                    <div class="font-mono text-xs text-stone-400">rgb(74,74,72)</div>
+                    <div class="font-mono text-xs text-stone-400">hsl(60,1%,29%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-300 border border-stone-500 px-1.5 py-0.5 rounded">hover</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Stone 900 -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between bg-[#1C1C1C] border-r border-b border-stone-200 glow-hover cursor-default reveal delay-100">
+                <span class="text-sm font-semibold text-white">Stone 900</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-400">#1C1C1C</div>
+                    <div class="font-mono text-xs text-stone-500">rgb(28,28,28)</div>
+                    <div class="font-mono text-xs text-stone-500">hsl(0,0%,11%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-400 border border-stone-600 px-1.5 py-0.5 rounded">primary</span>
+                        <span class="text-[10px] font-mono text-stone-400 border border-stone-600 px-1.5 py-0.5 rounded">text</span>
+                        <span class="text-[10px] font-mono text-stone-400 border border-stone-600 px-1.5 py-0.5 rounded">AAA</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Black -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between bg-black border-r border-b border-stone-200 glow-hover cursor-default reveal delay-200">
+                <span class="text-sm font-semibold text-white">Black</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-400">#000000</div>
+                    <div class="font-mono text-xs text-stone-500">rgb(0,0,0)</div>
+                    <div class="font-mono text-xs text-stone-500">hsl(0,0%,0%)</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-400 border border-stone-600 px-1.5 py-0.5 rounded">active</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Gradient swatch 1 -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between border-r border-b border-stone-200 reveal delay-300"
+                 style="background: linear-gradient(135deg,#1C1C1C 0%,#8B8B88 100%)">
+                <span class="text-sm font-semibold text-white">Gradient 01</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-300">Stone 900 → 500</div>
+                    <div class="font-mono text-xs text-stone-400">135° · decorative</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-300 border border-stone-500 px-1.5 py-0.5 rounded">gradient-text</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Gradient swatch 2 -->
+            <div class="col-span-1 aspect-square p-6 flex flex-col justify-between border-b border-stone-200 reveal delay-400"
+                 style="background: linear-gradient(-45deg,#ffffff,#f5f5f0,#e8e8e3,#f5f5f0,#ffffff); background-size:400% 400%; animation: gradient-shift 8s ease infinite;">
+                <span class="text-sm font-semibold text-stone-700">Animated BG</span>
+                <div>
+                    <div class="font-mono text-xs text-stone-500">White → Canvas</div>
+                    <div class="font-mono text-xs text-stone-400">Animated gradient</div>
+                    <div class="mt-2 flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono text-stone-500 border border-stone-300 px-1.5 py-0.5 rounded">bg-hero</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opacity variants -->
+        <div class="px-8 md:px-14 py-12 border-b border-stone-200 reveal">
+            <span class="section-number block mb-6">Opacity Variants — Stone 900</span>
+            <div class="flex gap-4 flex-wrap">
+                <div class="flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 rounded-full" style="background:rgba(28,28,28,1)"></div>
+                    <span class="text-[10px] font-mono text-stone-400">100%</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 rounded-full border border-stone-200" style="background:rgba(28,28,28,.8)"></div>
+                    <span class="text-[10px] font-mono text-stone-400">80%</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 rounded-full border border-stone-200" style="background:rgba(28,28,28,.6)"></div>
+                    <span class="text-[10px] font-mono text-stone-400">60%</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 rounded-full border border-stone-200" style="background:rgba(28,28,28,.4)"></div>
+                    <span class="text-[10px] font-mono text-stone-400">40%</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 rounded-full border border-stone-200" style="background:rgba(28,28,28,.2)"></div>
+                    <span class="text-[10px] font-mono text-stone-400">20%</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="w-16 h-16 rounded-full border border-stone-200" style="background:rgba(28,28,28,.08)"></div>
+                    <span class="text-[10px] font-mono text-stone-400">8%</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     03 · UI COMPONENTS
+══════════════════════════════════════════════════════════════════ -->
+<section id="components" class="border-b border-stone-200">
+    <div class="max-w-[1440px] mx-auto">
+
+        <!-- Header -->
+        <div class="border-b border-stone-200 px-8 md:px-14 py-10 bg-stone-50/60 reveal">
+            <span class="section-number block mb-2">03 / UI Elements</span>
+            <h2 class="text-4xl md:text-5xl font-semibold tracking-tighter text-stone-900">Components</h2>
+        </div>
+
+        <!-- ── BUTTONS ─────────────────────────────────────── -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-white">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-10">Buttons & Actions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+                <!-- Col 1 -->
+                <div class="space-y-6 reveal">
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Primary · Beam</p>
+                        <button class="btn-beam inline-flex items-center gap-2 bg-stone-900 text-white text-sm font-medium px-6 py-3 rounded-full">
+                            Primary Action
+                            <iconify-icon icon="solar:arrow-right-linear" class="text-lg group-hover:translate-x-1 transition-transform"></iconify-icon>
+                        </button>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Secondary · Outline Pulse</p>
+                        <button class="btn-pulse inline-flex items-center gap-2 border-2 border-stone-900 text-stone-900 text-sm font-medium px-6 py-3 rounded-full">
+                            Secondary Action
+                            <iconify-icon icon="solar:arrow-right-linear" class="text-lg"></iconify-icon>
+                        </button>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Ghost · Magnetic</p>
+                        <button class="btn-ghost inline-flex items-center gap-2 text-stone-700 border border-stone-200 text-sm font-medium px-6 py-3 rounded-full">
+                            Ghost Button
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Col 2 -->
+                <div class="space-y-6 reveal delay-200">
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Icon Button</p>
+                        <button class="group btn-beam w-12 h-12 rounded-full bg-stone-900 text-white flex items-center justify-center">
+                            <iconify-icon icon="solar:atom-linear" class="text-xl icon-spin-hover"></iconify-icon>
+                        </button>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Small · Compact</p>
+                        <button class="btn-beam inline-flex items-center gap-1.5 bg-stone-900 text-white text-xs font-medium px-4 py-2 rounded-full">
+                            <iconify-icon icon="solar:add-circle-linear" class="text-sm"></iconify-icon>
+                            New Item
+                        </button>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Destructive</p>
+                        <button class="btn-beam inline-flex items-center gap-2 bg-red-600 text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-red-700">
+                            <iconify-icon icon="solar:trash-bin-trash-linear" class="text-lg"></iconify-icon>
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Col 3 — link styles -->
+                <div class="space-y-6 reveal delay-400">
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Text Link</p>
+                        <a href="#" class="animated-underline text-sm font-medium text-stone-700 hover:text-stone-900 transition-colors">Inline text link</a>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Arrow Link</p>
+                        <a href="#" class="group inline-flex items-center gap-2 text-sm font-medium text-stone-700 hover:text-stone-900 transition-colors">
+                            Explore more
+                            <iconify-icon icon="solar:arrow-right-up-linear" class="text-lg group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></iconify-icon>
+                        </a>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-mono text-stone-400 mb-3 uppercase tracking-widest">Disabled</p>
+                        <button class="inline-flex items-center gap-2 bg-stone-200 text-stone-400 text-sm font-medium px-6 py-3 rounded-full cursor-not-allowed" disabled>
+                            Disabled State
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── INPUTS ───────────────────────────────────────── -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-stone-50/30">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-10">Inputs & Forms</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+                <div class="space-y-6 reveal">
+                    <div>
+                        <label class="text-xs font-mono text-stone-500 uppercase tracking-widest block mb-2">Text Input</label>
+                        <div class="relative">
+                            <input type="text" class="ds-input pr-10" placeholder="Type something…" />
+                            <iconify-icon icon="solar:magnifer-linear" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-300 text-lg pointer-events-none"></iconify-icon>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-mono text-stone-500 uppercase tracking-widest block mb-2">Select</label>
+                        <div class="relative">
+                            <select class="ds-input appearance-none pr-10 cursor-pointer">
+                                <option>Option Alpha</option>
+                                <option>Option Beta</option>
+                                <option>Option Gamma</option>
+                            </select>
+                            <iconify-icon icon="solar:alt-arrow-down-linear" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 text-lg pointer-events-none"></iconify-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6 reveal delay-200">
+                    <div>
+                        <label class="text-xs font-mono text-stone-500 uppercase tracking-widest block mb-2">Textarea</label>
+                        <textarea class="ds-input resize-none" rows="3" placeholder="Write a note…"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs font-mono text-stone-500 uppercase tracking-widest block mb-2">Error State</label>
+                        <input type="email" class="ds-input" style="border-color:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.1)" value="bad@email" />
+                        <p class="text-xs text-red-500 mt-1.5">Please enter a valid email address.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── CARDS ────────────────────────────────────────── -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-white">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-10">Cards</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <!-- Project Card -->
+                <div class="ds-card rounded-lg overflow-hidden reveal flashlight-card group cursor-pointer">
+                    <div class="relative overflow-hidden h-48 bg-stone-100">
+                        <img src="../assets/templates/digital-architect.aura.build/assets/ddab06d9-9060-42a5-9052-32121a_7062a2506669.webp"
+                             class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" alt="" />
+                        <div class="absolute top-3 left-3">
+                            <span class="badge-glass text-[10px] font-mono text-stone-700 px-2.5 py-1 rounded-full">UI/UX</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-mono text-stone-400">01</span>
+                            <div class="h-px flex-1 bg-stone-100"></div>
+                        </div>
+                        <h4 class="text-lg font-semibold tracking-tight text-stone-900 mb-2 group-hover:translate-x-1 transition-transform duration-300">Project Alpha</h4>
+                        <p class="text-sm text-stone-500 leading-relaxed">A product redesign focused on reducing cognitive load and improving task completion rate.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span class="text-xs font-mono text-stone-400">2026</span>
+                            <iconify-icon icon="solar:arrow-right-up-linear" class="text-stone-300 text-xl group-hover:text-stone-800 transition-colors"></iconify-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stat Card -->
+                <div class="ds-card rounded-lg p-8 flex flex-col justify-between reveal delay-200 flashlight-card group cursor-default min-h-[320px]">
+                    <div class="flex items-start justify-between">
+                        <iconify-icon icon="solar:chart-2-linear" class="text-4xl text-stone-300 group-hover:text-stone-700 transition-colors duration-500"></iconify-icon>
+                        <span class="text-[10px] font-mono text-stone-300 border border-stone-100 px-2 py-1 rounded-full">+12.4%</span>
+                    </div>
+                    <div>
+                        <div class="text-6xl font-bold tracking-tighter text-stone-900 mb-1">98</div>
+                        <div class="text-xs font-mono text-stone-400 uppercase tracking-widest">Satisfaction Score</div>
+                    </div>
+                    <div class="h-px w-full bg-stone-100"></div>
+                    <p class="text-xs text-stone-400 leading-relaxed">Based on 1,200+ user responses across Q1 2026 product surveys.</p>
+                </div>
+
+                <!-- Hover/Glass Card -->
+                <div class="relative rounded-lg overflow-hidden reveal delay-400 glow-hover cursor-pointer group"
+                     style="background: var(--stone-900)">
+                    <div class="absolute inset-0 bg-grid opacity-10"></div>
+                    <div class="relative z-10 p-8 flex flex-col justify-between min-h-[320px]">
+                        <div>
+                            <iconify-icon icon="solar:stars-minimalistic-bold-duotone" class="text-4xl text-stone-400 group-hover:text-white transition-colors duration-500"></iconify-icon>
+                        </div>
+                        <div>
+                            <h4 class="text-2xl font-semibold text-white tracking-tight mb-3">Dark Card</h4>
+                            <p class="text-sm text-stone-400 leading-relaxed mb-6">Inverted card variant for emphasis and hierarchy contrast.</p>
+                            <button class="btn-beam btn-pulse inline-flex items-center gap-2 border border-stone-600 text-stone-300 text-xs font-mono uppercase tracking-widest px-4 py-2 rounded-full hover:border-white hover:text-white transition-colors">
+                                Learn More
+                                <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── NAVBAR SPECIMEN ──────────────────────────────── -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-stone-50/30">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-10">Navbar Specimen</h3>
+            <div class="reveal">
+                <!-- Navbar mockup -->
+                <div class="border border-stone-200 rounded-xl overflow-hidden shadow-sm">
+                    <div class="bg-white/80 backdrop-blur-xl border-b border-stone-200 px-6 py-4 flex justify-between items-center">
+                        <div class="flex items-center gap-6">
+                            <div class="flex items-center gap-2">
+                                <iconify-icon icon="solar:atom-linear" class="text-lg text-stone-800"></iconify-icon>
+                                <span class="font-bold tracking-tighter text-stone-900">BRAND</span>
+                            </div>
+                            <nav class="hidden md:flex items-center gap-6">
+                                <a href="#" class="text-xs font-medium text-stone-900 border-b border-stone-900 pb-0.5">Home</a>
+                                <a href="#" class="text-xs font-medium text-stone-400 hover:text-stone-900 transition-colors animated-underline">Work</a>
+                                <a href="#" class="text-xs font-medium text-stone-400 hover:text-stone-900 transition-colors animated-underline">About</a>
+                                <a href="#" class="text-xs font-medium text-stone-400 hover:text-stone-900 transition-colors animated-underline">Journal</a>
+                            </nav>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button class="btn-beam bg-stone-900 text-white text-xs font-medium px-4 py-2 rounded-full">Contact</button>
+                        </div>
+                    </div>
+                    <div class="bg-stone-50 h-24 flex items-center justify-center">
+                        <span class="text-xs font-mono text-stone-300 uppercase tracking-widest">Page Content</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── BADGES & TOOLTIPS ────────────────────────────── -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-white">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-10">Badges & Tooltips</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-14">
+
+                <!-- Badges -->
+                <div class="reveal">
+                    <p class="text-[10px] font-mono text-stone-400 mb-5 uppercase tracking-widest">Badge Variants</p>
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <span class="bg-stone-900 text-white text-xs font-mono uppercase tracking-widest px-3 py-1.5 rounded-full">Solid</span>
+                        <span class="border border-stone-900 text-stone-900 text-xs font-mono uppercase tracking-widest px-3 py-1.5 rounded-full">Outline</span>
+                        <span class="badge-glass text-stone-700 text-xs font-mono uppercase tracking-widest px-3 py-1.5 rounded-full">Glass</span>
+                        <span class="bg-stone-100 text-stone-600 text-xs font-mono uppercase tracking-widest px-3 py-1.5 rounded-full">Muted</span>
+                        <span class="bg-green-50 text-green-700 border border-green-200 text-xs font-mono uppercase tracking-widest px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full pulse-dot inline-block"></span>
+                            Active
+                        </span>
+                        <span class="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-mono uppercase tracking-widest px-3 py-1.5 rounded-full">Pending</span>
+                        <span class="bg-red-50 text-red-700 border border-red-200 text-xs font-mono uppercase tracking-widest px-3 py-1.5 rounded-full">Error</span>
+                    </div>
+                </div>
+
+                <!-- Tooltips -->
+                <div class="reveal delay-200">
+                    <p class="text-[10px] font-mono text-stone-400 mb-5 uppercase tracking-widest">Tooltip Variants</p>
+                    <div class="flex flex-wrap gap-6 items-start">
+                        <div class="relative group cursor-pointer">
+                            <button class="btn-ghost text-xs font-mono text-stone-600 border border-stone-200 px-4 py-2 rounded-full">Hover me</button>
+                            <div class="tooltip-box absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50">
+                                <div class="bg-stone-900 text-white text-xs font-mono px-3 py-2 rounded whitespace-nowrap shadow-lg">
+                                    Tooltip text here
+                                    <div class="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0" style="border:4px solid transparent; border-top-color:#1c1c1c"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative group cursor-pointer">
+                            <button class="btn-ghost text-xs font-mono text-stone-600 border border-stone-200 px-4 py-2 rounded-full">Icon tip</button>
+                            <div class="tooltip-box absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50">
+                                <div class="bg-stone-900 text-white text-xs font-mono px-3 py-2 rounded whitespace-nowrap shadow-lg flex items-center gap-2">
+                                    <iconify-icon icon="solar:info-circle-linear" class="text-stone-400"></iconify-icon>
+                                    Additional context
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── MODAL SPECIMEN ──────────────────────────────── -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-stone-50/30">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-stone-900 mb-10">Modal Specimen</h3>
+            <div class="reveal">
+                <!-- Static mockup of modal -->
+                <div class="relative rounded-xl overflow-hidden border border-stone-200 max-w-lg mx-auto shadow-xl">
+                    <!-- Backdrop hint -->
+                    <div class="h-16 bg-stone-200/60 flex items-center justify-center">
+                        <span class="text-xs font-mono text-stone-400">Page Content (dimmed)</span>
+                    </div>
+                    <!-- Modal card -->
+                    <div class="bg-white border-t border-stone-200 p-8">
+                        <div class="flex items-start justify-between mb-6">
+                            <div>
+                                <h4 class="text-xl font-semibold tracking-tight text-stone-900">Confirm Action</h4>
+                                <p class="text-sm text-stone-500 mt-1">This operation cannot be undone.</p>
+                            </div>
+                            <button class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-stone-100 transition-colors">
+                                <iconify-icon icon="solar:close-circle-linear" class="text-xl text-stone-400"></iconify-icon>
+                            </button>
+                        </div>
+                        <p class="text-sm text-stone-600 leading-relaxed mb-8">
+                            Are you sure you want to delete this item? All associated data and references will be permanently removed from the system.
+                        </p>
+                        <div class="flex items-center gap-3 justify-end">
+                            <button class="btn-ghost text-sm font-medium text-stone-600 border border-stone-200 px-5 py-2.5 rounded-full">Cancel</button>
+                            <button class="btn-beam bg-red-600 text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-red-700">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     04 · ICONS
+══════════════════════════════════════════════════════════════════ -->
+<section id="icons" class="border-b border-stone-200 bg-white">
+    <div class="max-w-[1440px] mx-auto">
+
+        <div class="border-b border-stone-200 px-8 md:px-14 py-10 bg-stone-50/60 reveal">
+            <span class="section-number block mb-2">04 / Assets</span>
+            <h2 class="text-4xl md:text-5xl font-semibold tracking-tighter text-stone-900">Iconography</h2>
+            <p class="mt-3 text-sm text-stone-500">
+                Solar icon set via Iconify. Linear style — 24×24px base, 1.5px stroke.
+                Usage: <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">&lt;iconify-icon icon="solar:NAME-linear"&gt;</code>
+            </p>
+        </div>
+
+        <!-- Icon grid -->
+        <div class="p-8 md:p-14 grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12 gap-6 border-b border-stone-200">
+            <!-- Navigation -->
+            <div class="col-span-4 md:col-span-8 lg:col-span-12 mb-2">
+                <span class="section-number">Navigation</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:home-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">home</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-100">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:user-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">user</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-200">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:layers-minimalistic-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">layers</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-300">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:settings-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">settings</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-400">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:bell-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">bell</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-500">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:magnifer-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">search</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-600">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:menu-dots-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">menu</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-700">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:close-circle-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">close</span>
+            </div>
+
+            <!-- Actions -->
+            <div class="col-span-4 md:col-span-8 lg:col-span-12 mt-6 mb-2">
+                <span class="section-number">Actions</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:add-circle-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">add</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-100">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:pen-new-round-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">edit</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-200">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:trash-bin-trash-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">delete</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-300">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:share-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">share</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-400">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:file-download-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">download</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-500">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:check-circle-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">check</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-600">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:info-circle-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">info</span>
+            </div>
+            <div class="col-span-1 flex flex-col items-center gap-3 group reveal delay-700">
+                <div class="w-12 h-12 border border-stone-100 rounded-lg flex items-center justify-center group-hover:border-stone-900 group-hover:bg-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:atom-linear" class="text-2xl text-stone-700 group-hover:text-white transition-colors"></iconify-icon>
+                </div>
+                <span class="text-[9px] font-mono text-stone-400 text-center">atom</span>
+            </div>
+        </div>
+
+        <!-- Icon sizes -->
+        <div class="px-8 md:px-14 py-12 border-b border-stone-200 reveal">
+            <span class="section-number block mb-6">Size Scale</span>
+            <div class="flex items-end gap-8 flex-wrap">
+                <div class="flex flex-col items-center gap-3">
+                    <iconify-icon icon="solar:star-linear" style="font-size:12px" class="text-stone-700"></iconify-icon>
+                    <span class="text-[9px] font-mono text-stone-400">12px</span>
+                </div>
+                <div class="flex flex-col items-center gap-3">
+                    <iconify-icon icon="solar:star-linear" style="font-size:16px" class="text-stone-700"></iconify-icon>
+                    <span class="text-[9px] font-mono text-stone-400">16px</span>
+                </div>
+                <div class="flex flex-col items-center gap-3">
+                    <iconify-icon icon="solar:star-linear" style="font-size:20px" class="text-stone-700"></iconify-icon>
+                    <span class="text-[9px] font-mono text-stone-400">20px</span>
+                </div>
+                <div class="flex flex-col items-center gap-3">
+                    <iconify-icon icon="solar:star-linear" style="font-size:24px" class="text-stone-700"></iconify-icon>
+                    <span class="text-[9px] font-mono text-stone-400">24px · default</span>
+                </div>
+                <div class="flex flex-col items-center gap-3">
+                    <iconify-icon icon="solar:star-linear" style="font-size:32px" class="text-stone-700"></iconify-icon>
+                    <span class="text-[9px] font-mono text-stone-400">32px</span>
+                </div>
+                <div class="flex flex-col items-center gap-3">
+                    <iconify-icon icon="solar:star-linear" style="font-size:48px" class="text-stone-700"></iconify-icon>
+                    <span class="text-[9px] font-mono text-stone-400">48px</span>
+                </div>
+                <div class="flex flex-col items-center gap-3">
+                    <iconify-icon icon="solar:star-linear" style="font-size:64px" class="text-stone-700"></iconify-icon>
+                    <span class="text-[9px] font-mono text-stone-400">64px</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MARQUEE DIVIDER 2 (reversed) -->
+<div class="border-y border-stone-200 overflow-hidden py-5 bg-stone-50">
+    <div class="marquee-container">
+        <div class="marquee-content reverse">
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Solar Icons</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Iconify API</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">24px Base</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Linear Style</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Scalable Vector</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+        </div>
+        <div class="marquee-content reverse" aria-hidden="true">
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Solar Icons</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Iconify API</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">24px Base</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Linear Style</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Scalable Vector</span>
+            <span class="text-xs font-mono text-stone-300 mx-10">◆</span>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     05 · MOTION & ANIMATION
+══════════════════════════════════════════════════════════════════ -->
+<section id="motion" class="border-b border-stone-200 overflow-hidden">
+    <div class="max-w-[1440px] mx-auto">
+
+        <div class="border-b border-stone-200 px-8 md:px-14 py-10 bg-stone-50/60 reveal">
+            <span class="section-number block mb-2">05 / Interaction</span>
+            <h2 class="text-4xl md:text-5xl font-semibold tracking-tighter text-stone-900">Motion & Animation</h2>
+            <p class="mt-3 text-sm text-stone-500">
+                Easing: <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">cubic-bezier(0.16, 1, 0.3, 1)</code> ·
+                Duration: <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">0.9s–1.2s</code> ·
+                Elastic: <code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded font-mono">cubic-bezier(0.34, 1.56, 0.64, 1)</code>
+            </p>
+        </div>
+
+        <!-- Timing functions table -->
+        <div class="border-b border-stone-200 px-8 md:px-14 py-12 bg-white">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="reveal">
+                    <span class="section-number block mb-3">Ease Out (Primary)</span>
+                    <div class="h-1 bg-stone-200 rounded-full overflow-hidden mb-3">
+                        <div class="h-full bg-stone-900 w-0 transition-all duration-1000 group ease-reveal-bar" style="width:85%"></div>
+                    </div>
+                    <code class="text-xs font-mono text-stone-500">cubic-bezier(0.16, 1, 0.3, 1)</code>
+                    <p class="text-xs text-stone-400 mt-1">Fast start, smooth deceleration. Used for entrance animations.</p>
+                </div>
+                <div class="reveal delay-200">
+                    <span class="section-number block mb-3">Elastic (Bouncy)</span>
+                    <div class="h-1 bg-stone-200 rounded-full overflow-hidden mb-3">
+                        <div class="h-full bg-stone-900 w-0 transition-all duration-1000" style="width:92%"></div>
+                    </div>
+                    <code class="text-xs font-mono text-stone-500">cubic-bezier(0.34, 1.56, 0.64, 1)</code>
+                    <p class="text-xs text-stone-400 mt-1">Slight overshoot. Used for tooltips, micro-interactions.</p>
+                </div>
+                <div class="reveal delay-400">
+                    <span class="section-number block mb-3">Smooth (Standard)</span>
+                    <div class="h-1 bg-stone-200 rounded-full overflow-hidden mb-3">
+                        <div class="h-full bg-stone-900 w-0 transition-all duration-1000" style="width:70%"></div>
+                    </div>
+                    <code class="text-xs font-mono text-stone-500">cubic-bezier(0.4, 0, 0.2, 1)</code>
+                    <p class="text-xs text-stone-400 mt-1">Material-inspired. Used for hover states and color transitions.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Reveal demos -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-stone-50/30">
+            <span class="section-number block mb-8">Scroll Reveal — Stagger</span>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="border border-stone-200 bg-white p-6 rounded-lg reveal">
+                    <span class="text-[10px] font-mono text-stone-400 block mb-2">.reveal</span>
+                    <div class="text-lg font-semibold text-stone-900">0s delay</div>
+                </div>
+                <div class="border border-stone-200 bg-white p-6 rounded-lg reveal delay-200">
+                    <span class="text-[10px] font-mono text-stone-400 block mb-2">.reveal .delay-200</span>
+                    <div class="text-lg font-semibold text-stone-900">0.2s delay</div>
+                </div>
+                <div class="border border-stone-200 bg-white p-6 rounded-lg reveal delay-400">
+                    <span class="text-[10px] font-mono text-stone-400 block mb-2">.reveal .delay-400</span>
+                    <div class="text-lg font-semibold text-stone-900">0.4s delay</div>
+                </div>
+                <div class="border border-stone-200 bg-white p-6 rounded-lg reveal delay-600">
+                    <span class="text-[10px] font-mono text-stone-400 block mb-2">.reveal .delay-600</span>
+                    <div class="text-lg font-semibold text-stone-900">0.6s delay</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blur-in reveal demos -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-white">
+            <span class="section-number block mb-8">Blur-In Reveal (Gemini Style)</span>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="border border-stone-200 bg-stone-50 p-6 rounded-lg reveal-blur">
+                    <iconify-icon icon="solar:bolt-linear" class="text-2xl text-stone-400 mb-3"></iconify-icon>
+                    <div class="text-base font-semibold text-stone-900 mb-1">Blur entrance</div>
+                    <div class="text-xs text-stone-400 font-mono">.reveal-blur · no delay</div>
+                </div>
+                <div class="border border-stone-200 bg-stone-50 p-6 rounded-lg reveal-blur delay-300">
+                    <iconify-icon icon="solar:stars-minimalistic-linear" class="text-2xl text-stone-400 mb-3"></iconify-icon>
+                    <div class="text-base font-semibold text-stone-900 mb-1">Staggered blur</div>
+                    <div class="text-xs text-stone-400 font-mono">.reveal-blur .delay-300</div>
+                </div>
+                <div class="border border-stone-200 bg-stone-50 p-6 rounded-lg reveal-blur delay-600">
+                    <iconify-icon icon="solar:magic-stick-3-linear" class="text-2xl text-stone-400 mb-3"></iconify-icon>
+                    <div class="text-base font-semibold text-stone-900 mb-1">Long blur delay</div>
+                    <div class="text-xs text-stone-400 font-mono">.reveal-blur .delay-600</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Masked text reveal -->
+        <div class="border-b border-stone-200 px-8 md:px-14 py-20 bg-stone-50/30 relative overflow-hidden">
+            <div class="absolute inset-0 bg-grid opacity-30 pointer-events-none"></div>
+            <div class="relative z-10">
+                <span class="section-number block mb-12">Masked Text Reveal — .text-reveal-wrapper</span>
+                <div class="space-y-2" id="masked-title">
+                    <h2 class="font-bold tracking-tighter leading-none" style="font-size:clamp(2.5rem,7vw,6rem)">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content">Animation</span></span>
+                    </h2>
+                    <h2 class="font-bold tracking-tighter leading-none text-outline" style="font-size:clamp(2.5rem,7vw,6rem)">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content delay-200">Reveals</span></span>
+                    </h2>
+                    <h2 class="font-bold tracking-tighter leading-none gradient-text" style="font-size:clamp(2.5rem,7vw,6rem)">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content delay-400">Everything</span></span>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hover effects showcase -->
+        <div class="border-b border-stone-200 p-8 md:p-14 bg-white">
+            <span class="section-number block mb-8">Hover Micro-interactions</span>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="border border-stone-200 rounded-lg p-6 text-center cursor-pointer group glow-hover">
+                    <iconify-icon icon="solar:atom-linear" class="text-3xl text-stone-400 icon-spin-hover mb-3"></iconify-icon>
+                    <div class="text-xs font-mono text-stone-400">Spin (180°)</div>
+                </div>
+                <div class="border border-stone-200 rounded-lg p-6 text-center cursor-pointer group hover:bg-stone-900 hover:border-stone-900 transition-all duration-300">
+                    <iconify-icon icon="solar:palette-linear" class="text-3xl text-stone-400 group-hover:text-white transition-colors mb-3"></iconify-icon>
+                    <div class="text-xs font-mono text-stone-400 group-hover:text-stone-300 transition-colors">Invert BG</div>
+                </div>
+                <div class="border border-stone-200 rounded-lg p-6 text-center cursor-pointer group hover:scale-105 transition-all duration-300 hover:shadow-xl">
+                    <iconify-icon icon="solar:layers-minimalistic-linear" class="text-3xl text-stone-400 mb-3"></iconify-icon>
+                    <div class="text-xs font-mono text-stone-400">Scale Up</div>
+                </div>
+                <div class="border border-stone-200 rounded-lg p-6 text-center cursor-pointer group flashlight-card">
+                    <iconify-icon icon="solar:bolt-linear" class="text-3xl text-stone-400 mb-3 group-hover:text-stone-800 transition-colors"></iconify-icon>
+                    <div class="text-xs font-mono text-stone-400">Flashlight</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Animation catalog table -->
+        <div class="p-8 md:p-14 bg-stone-50/30">
+            <span class="section-number block mb-8">Animation Catalog</span>
+            <div class="divide-y divide-stone-200 border border-stone-200 rounded-lg overflow-hidden">
+                <div class="grid grid-cols-3 bg-stone-100 px-6 py-3">
+                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-widest">Class / Keyframe</span>
+                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-widest">Duration</span>
+                    <span class="text-[10px] font-mono text-stone-400 uppercase tracking-widest">Usage</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal">
+                    <code class="text-xs font-mono text-stone-700">.reveal</code>
+                    <span class="text-xs text-stone-500">1s</span>
+                    <span class="text-xs text-stone-500">Scroll entrance (Y + opacity)</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-100">
+                    <code class="text-xs font-mono text-stone-700">.reveal-blur</code>
+                    <span class="text-xs text-stone-500">0.9s</span>
+                    <span class="text-xs text-stone-500">Scroll entrance (Y + opacity + blur)</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-200">
+                    <code class="text-xs font-mono text-stone-700">.text-reveal-content</code>
+                    <span class="text-xs text-stone-500">1.2s</span>
+                    <span class="text-xs text-stone-500">Masked text slide-up reveal</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-300">
+                    <code class="text-xs font-mono text-stone-700">.btn-beam</code>
+                    <span class="text-xs text-stone-500">0.6s</span>
+                    <span class="text-xs text-stone-500">Shimmer sweep on hover</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-400">
+                    <code class="text-xs font-mono text-stone-700">.anim-in</code>
+                    <span class="text-xs text-stone-500">0.9s</span>
+                    <span class="text-xs text-stone-500">Page-load blur+Y entrance</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-500">
+                    <code class="text-xs font-mono text-stone-700">.flashlight-card</code>
+                    <span class="text-xs text-stone-500">0.5s</span>
+                    <span class="text-xs text-stone-500">Radial gradient follows cursor</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-600">
+                    <code class="text-xs font-mono text-stone-700">.marquee-content</code>
+                    <span class="text-xs text-stone-500">40s ∞</span>
+                    <span class="text-xs text-stone-500">Infinite horizontal scroll</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-700">
+                    <code class="text-xs font-mono text-stone-700">.orb-a / b / c</code>
+                    <span class="text-xs text-stone-500">10–15s ∞</span>
+                    <span class="text-xs text-stone-500">Floating background orbs</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal">
+                    <code class="text-xs font-mono text-stone-700">.carousel-slide</code>
+                    <span class="text-xs text-stone-500">1.5s cross-fade</span>
+                    <span class="text-xs text-stone-500">Ken Burns hero carousel</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-100">
+                    <code class="text-xs font-mono text-stone-700">.pulse-dot</code>
+                    <span class="text-xs text-stone-500">1.5s ∞</span>
+                    <span class="text-xs text-stone-500">Status/live indicator pulse</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-200">
+                    <code class="text-xs font-mono text-stone-700">.spin-ring</code>
+                    <span class="text-xs text-stone-500">1.2s ∞</span>
+                    <span class="text-xs text-stone-500">Continuous rotation loader</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-300">
+                    <code class="text-xs font-mono text-stone-700">.icon-spin-hover</code>
+                    <span class="text-xs text-stone-500">0.7s on hover</span>
+                    <span class="text-xs text-stone-500">180° icon rotate on group hover</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-400">
+                    <code class="text-xs font-mono text-stone-700">.animated-underline</code>
+                    <span class="text-xs text-stone-500">0.4s on hover</span>
+                    <span class="text-xs text-stone-500">Width-expanding pseudo-element</span>
+                </div>
+                <div class="grid grid-cols-3 bg-white px-6 py-4 reveal delay-500">
+                    <code class="text-xs font-mono text-stone-700">gradient-shift @keyframe</code>
+                    <span class="text-xs text-stone-500">20s ∞</span>
+                    <span class="text-xs text-stone-500">Background gradient animation</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     LAYOUT & SPACING
+══════════════════════════════════════════════════════════════════ -->
+<section class="border-b border-stone-200 bg-white">
+    <div class="max-w-[1440px] mx-auto">
+        <div class="border-b border-stone-200 px-8 md:px-14 py-10 bg-stone-50/60 reveal">
+            <span class="section-number block mb-2">06 / Foundations</span>
+            <h2 class="text-4xl md:text-5xl font-semibold tracking-tighter text-stone-900">Layout & Grid</h2>
+        </div>
+
+        <div class="p-8 md:p-14">
+            <span class="section-number block mb-8">12-Column Grid</span>
+            <div class="grid grid-cols-12 gap-3 reveal">
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">1</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">2</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">3</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">4</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">5</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">6</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">7</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">8</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">9</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">10</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">11</span></div>
+                <div class="col-span-1 bg-stone-100 h-16 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">12</span></div>
+            </div>
+            <div class="grid grid-cols-12 gap-3 mt-3 reveal delay-200">
+                <div class="col-span-3 bg-stone-900 h-12 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">3/12</span></div>
+                <div class="col-span-6 bg-stone-700 h-12 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-300">6/12</span></div>
+                <div class="col-span-3 bg-stone-900 h-12 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">3/12</span></div>
+            </div>
+            <div class="grid grid-cols-12 gap-3 mt-3 reveal delay-400">
+                <div class="col-span-9 bg-stone-200 h-12 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-500">9/12 · main</span></div>
+                <div class="col-span-3 bg-stone-100 h-12 rounded flex items-center justify-center"><span class="text-[9px] font-mono text-stone-400">3/12 · sidebar</span></div>
+            </div>
+        </div>
+
+        <!-- Spacing scale -->
+        <div class="px-8 md:px-14 pb-14 border-t border-stone-100 pt-10 reveal">
+            <span class="section-number block mb-8">Spacing Scale (base 4px)</span>
+            <div class="flex items-end gap-3 flex-wrap">
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:4px; height:4px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">4px / 1</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:8px; height:8px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">8px / 2</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:12px; height:12px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">12px / 3</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:16px; height:16px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">16px / 4</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:24px; height:24px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">24px / 6</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:32px; height:32px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">32px / 8</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:48px; height:48px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">48px / 12</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:64px; height:64px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">64px / 16</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-stone-900" style="width:96px; height:96px"></div>
+                    <span class="text-[9px] font-mono text-stone-400">96px / 24</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FINAL MARQUEE DIVIDER -->
+<div class="border-b border-stone-200 overflow-hidden py-5">
+    <div class="marquee-container">
+        <div class="marquee-content" style="animation-duration:50s">
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Inter</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Tailwind CSS</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Iconify · Solar</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Intersection Observer</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">CSS Custom Properties</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Ken Burns Effect</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Parallax Scroll</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+        </div>
+        <div class="marquee-content" aria-hidden="true" style="animation-duration:50s">
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Inter</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Tailwind CSS</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Iconify · Solar</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Intersection Observer</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">CSS Custom Properties</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Ken Burns Effect</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-stone-400 mx-10">Parallax Scroll</span>
+            <span class="text-xs font-mono text-stone-200 mx-10">◆</span>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════════════════ -->
+<footer class="bg-stone-900 text-white py-16 px-8 md:px-14 relative overflow-hidden">
+    <div class="absolute inset-0 bg-grid opacity-10 pointer-events-none"></div>
+    <div class="max-w-[1440px] mx-auto relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12 border-b border-stone-700 pb-12">
+            <div>
+                <div class="flex items-center gap-2 mb-4 group">
+                    <iconify-icon icon="solar:atom-linear" class="text-xl text-stone-400 icon-spin-hover"></iconify-icon>
+                    <span class="font-bold tracking-tighter text-white">DESIGN SYSTEM</span>
+                </div>
+                <p class="text-sm text-stone-400 leading-relaxed">
+                    White Edition v3.0. A creative synthesis of editorial design, fluid motion,
+                    and component-driven architecture.
+                </p>
+            </div>
+            <div>
+                <span class="text-[10px] font-mono text-stone-500 uppercase tracking-widest block mb-4">Sections</span>
+                <div class="space-y-2">
+                    <a href="#typography" class="block text-sm text-stone-400 animated-underline hover:text-white transition-colors">Typography</a>
+                    <a href="#colors"     class="block text-sm text-stone-400 animated-underline hover:text-white transition-colors">Colors</a>
+                    <a href="#components" class="block text-sm text-stone-400 animated-underline hover:text-white transition-colors">Components</a>
+                    <a href="#icons"      class="block text-sm text-stone-400 animated-underline hover:text-white transition-colors">Icons</a>
+                    <a href="#motion"     class="block text-sm text-stone-400 animated-underline hover:text-white transition-colors">Motion</a>
+                </div>
+            </div>
+            <div>
+                <span class="text-[10px] font-mono text-stone-500 uppercase tracking-widest block mb-4">Stack</span>
+                <div class="space-y-2">
+                    <div class="text-sm text-stone-400">Tailwind CSS (CDN)</div>
+                    <div class="text-sm text-stone-400">Inter · Google Fonts</div>
+                    <div class="text-sm text-stone-400">Iconify · Solar Set</div>
+                    <div class="text-sm text-stone-400">Vanilla JavaScript</div>
+                    <div class="text-sm text-stone-400">IntersectionObserver API</div>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <span class="text-xs font-mono text-stone-600 uppercase tracking-widest">Design System — White Edition v3.0 · 2026</span>
+            <div class="flex items-center gap-3">
+                <span class="w-1.5 h-1.5 bg-stone-400 rounded-full pulse-dot inline-block"></span>
+                <span class="text-xs font-mono text-stone-600">All systems operational</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════════ -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ── Nav load-in ─────────────────────────────────────────────
+    setTimeout(() => {
+        document.querySelector('header').classList.add('loaded');
+    }, 100);
+
+    // ── Hero title initial reveal ────────────────────────────────
+    // .anim-in is driven by CSS animation; no JS needed for those.
+
+    // Hero stats initial reveal
+    setTimeout(() => {
+        document.querySelectorAll('.hero-stat').forEach(el => el.classList.add('active'));
+    }, 600);
+
+    // ── Intersection Observer — scroll reveals ───────────────────
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+                // Handle text reveal wrappers
+                if (entry.target.id === 'masked-title' || entry.target.querySelector('.text-reveal-content')) {
+                    entry.target.classList.add('reveal-active');
+                }
+                if (entry.target.tagName === 'H1' || entry.target.tagName === 'H2') {
+                    entry.target.classList.add('reveal-active');
+                }
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal, .reveal-blur').forEach(el => revealObserver.observe(el));
+
+    // Observe headings with text-reveal children
+    document.querySelectorAll('h1, h2, #masked-title').forEach(el => {
+        if (el.querySelector('.text-reveal-content')) revealObserver.observe(el);
+    });
+
+    // ── Hero Carousel (Ken Burns) ────────────────────────────────
+    const slides = document.querySelectorAll('.carousel-slide');
+    let currentSlide = 0;
+    if (slides.length > 1) {
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 5000);
+    }
+
+    // ── Parallax on scroll ───────────────────────────────────────
+    window.addEventListener('scroll', () => {
+        const scrolled = window.scrollY;
+        document.querySelectorAll('.parallax-element').forEach(el => {
+            const speed = parseFloat(el.dataset.speed) || 0.05;
+            el.style.transform = `translateY(${scrolled * speed}px)`;
+        });
+    }, { passive: true });
+
+    // ── Flashlight effect (cursor tracking) ─────────────────────
+    document.querySelectorAll('.flashlight-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+    });
+
+    // ── Animated counter ─────────────────────────────────────────
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const target = parseInt(el.dataset.target);
+            const duration = 1800;
+            const start = performance.now();
+            const animate = (now) => {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const value = Math.round(eased * target);
+                el.textContent = String(value).padStart(2, '0');
+                if (progress < 1) requestAnimationFrame(animate);
+            };
+            requestAnimationFrame(animate);
+            counterObserver.unobserve(el);
+        });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+
+    // ── Re-trigger text reveal for #masked-title via its own observer ──
+    const textRevealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('reveal-active');
+                textRevealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('#masked-title').forEach(el => textRevealObserver.observe(el));
+
+});
+</script>
+</body>
+</html>
